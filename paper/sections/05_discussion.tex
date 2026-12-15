@@ -5,7 +5,7 @@ A synthetic operator has no intrinsic severity; its effect depends on what it re
 what the detector needs. The underwater ROV images are dark and low-contrast, so a bright ellipse
 blended over a target changes the local edge more than a global contrast or scale change does.
 The operators also fail in different directions: night mainly raises misses, reflection raises
-both misses and false alarms, turbidity raises both by small amounts with the smallest miss
+both misses and false alarms, turbidity raises both by small amounts, with the smallest miss
 increase, and small-object degradation mainly raises misses. Among the four base YOLO checkpoints,
 the ordering is stable: night is worst and reflection second. RT-DETR-l still loses only 23 percent
 to reflection, less than half of what any base checkpoint loses, while losing 79 percent to night;
@@ -14,13 +14,13 @@ alone; it interacts with the architecture.
 
 Wang et al.~\cite{wang2024cai} report that corruption susceptibility is similar across their
 models and datasets. Their comparison uses fifteen generic ImageNet-C corruptions, three maritime
-  datasets and a relative mAP preservation rate; ours uses five task-specific operators and one
-  underwater ROV benchmark, and reports absolute and relative changes separately. Within one
-  model, relative loss is the absolute loss divided by that model's clean mAP50; the denominator is
-  the same for all five conditions, so the absolute and relative rankings are identical. Across
-  models, the clean baselines differ, so RR changes the size of gaps but not the within-model
-  ordering. We therefore report absolute drops as primary and treat RR as a descriptive ratio. Raisi et
-al.~\cite{raisi2026array} report that detector rankings measured on development videos change on
+datasets and a relative mAP preservation rate; ours uses five task-specific operators and one
+underwater ROV benchmark, and reports absolute and relative changes separately. Within one
+model, relative loss is the absolute loss divided by that model's clean mAP50; the denominator is
+the same for all five conditions, so the absolute and relative rankings are identical. Across
+models, the clean baselines differ, so RR changes the size of gaps but not the within-model
+ordering. We therefore report absolute drops as primary and treat RR as a descriptive ratio.
+Raisi et al.~\cite{raisi2026array} report that detector rankings measured on development videos change on
 held-out source groups. The perturbation there is new video sources, not a controlled operator,
 but it supports the same caution about treating a single-set ranking as evidence that transfers.
 

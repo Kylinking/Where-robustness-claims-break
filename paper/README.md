@@ -129,7 +129,7 @@ their caption in the main manuscript. See `plos_one/README.md`.
 **PLOS ONE**, Research Article. Reasons: no page or figure limit; criteria emphasise technical
 soundness, controls, replication and explicitly consider negative results; numeric Vancouver
 references. The current section order carries over (Introduction, Related work, Materials and
-methods, Results, Discussion, Conclusion). The manuscript abstract is 226 words (limit 300).
+methods, Results, Discussion, Conclusion). The manuscript abstract is 228 words (limit 300).
 The submission package uses the PLOS LaTeX template, keeps figure captions in the manuscript but
 ships the four figures as separate TIFFs and the appendices as `S1_Appendix.pdf`; it carries
 author, affiliation, declarations and cover letter. See `plos_one/README.md` for the

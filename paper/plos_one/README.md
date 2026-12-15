@@ -48,7 +48,7 @@ because PLOS forbids embedded figures and `\input` in the submission `.tex`.
 - Short title: Where robustness claims break (28 characters).
 - Author: Wentao Kang, Leshan Vocational and Technical College, Leshan, Sichuan, China.
 - Corresponding author: Wentao Kang, kylinsmail@gmail.com.
-- Abstract: the manuscript abstract is 226 words (limit 300); it contains no citations.
+- Abstract: the manuscript abstract is 228 words (limit 300); it contains no citations.
 - Funding: no specific funding (confirm before submitting).
 - Competing interests: none declared (confirm before submitting).
 - Author contributions: sole author; CRediT statement is in the manuscript.

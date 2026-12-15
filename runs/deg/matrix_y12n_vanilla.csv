@@ -1,0 +1,17 @@
+model,condition,map50,map50_95,precision,recall
+y12n_vanilla,clean,0.4302,0.2386,0.5750,0.4505
+y12n_vanilla,reflection_l1,0.3780,0.2122,0.4689,0.4577
+y12n_vanilla,reflection_l2,0.3022,0.1670,0.4147,0.3862
+y12n_vanilla,reflection_l3,0.2210,0.1194,0.2969,0.3445
+y12n_vanilla,dark_l1,0.4337,0.2344,0.5661,0.4353
+y12n_vanilla,dark_l2,0.2703,0.1320,0.3872,0.3051
+y12n_vanilla,dark_l3,0.1775,0.0846,0.3183,0.2145
+y12n_vanilla,rain_l1,0.4260,0.2350,0.5855,0.4386
+y12n_vanilla,rain_l2,0.4317,0.2271,0.4560,0.4601
+y12n_vanilla,rain_l3,0.3614,0.1803,0.4646,0.3933
+y12n_vanilla,turbid_l1,0.4467,0.2423,0.5191,0.4791
+y12n_vanilla,turbid_l2,0.4493,0.2463,0.5227,0.4982
+y12n_vanilla,turbid_l3,0.4043,0.2193,0.5305,0.4374
+y12n_vanilla,small_l1,0.4188,0.2215,0.5362,0.4726
+y12n_vanilla,small_l2,0.4134,0.2155,0.5223,0.4547
+y12n_vanilla,small_l3,0.3847,0.1977,0.5093,0.4350

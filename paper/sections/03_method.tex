@@ -1,0 +1,99 @@
+\section{Experimental protocol}
+\label{sec:method}
+
+\subsection{Benchmarks and splits}
+
+Domain 1 is an underwater ROV domain derived from TrashCan~\cite{hong2020trashcan}. The original
+TrashCan collection contains 7{,}212 annotated images from Japan Agency for Marine-Earth Science
+and Technology (JAMSTEC) ROV footage across 22 categories~\cite{hong2020trashcan}; we use the
+public Roboflow release (version 2, 7{,}083 images, CC BY 4.0)~\cite{roboflowTrashcan}. We keep
+only debris annotations, merge the debris categories into one class, and discard frames that are
+left with no debris box; 5{,}045 images remain, of which 3{,}568 are used for training, 842 for
+validation and 635 for test. Domain 2 is the Turbid-floater benchmark~\cite{zhong2025turbid},
+with 2{,}069 training, 468 validation and 461 test images of floating debris in turbid, dynamic
+surface water. Both domains are single-class detection problems with axis-aligned boxes. The
+Roboflow release of TrashCan and Turbid-floater are both distributed under CC BY 4.0.
+
+Splits are made by video group, not by frame. The union of both domains is covered by 264 groups;
+a group is assigned whole to train, validation or test, so that near-duplicate frames of one
+clip cannot appear on both sides of the boundary. This is the split used for all main results.
+To measure how much the split itself matters we additionally build three alternative group-wise
+splits of domain 1 with the same procedure and retrain YOLOv12n+FSE on each. Group-wise splitting follows
+recent held-out and leakage-audited benchmark practice in this area~\cite{raisi2026array,aquatax2026}.
+
+Beyond environment and acquisition platform, the two domains differ on four measured dimensions:
+target size, target density, image brightness, and image resolution (Table~\ref{tab:domains}).
+Domain 2 has smaller and more numerous targets, higher brightness and contrast, and about 1.6 to
+2.5 times the resolution. These covariates, together with the medium and the platform, determine how
+a fixed operator lands in each domain, so the cross-environment comparison in
+Section~\ref{sec:results} must be read with them in mind.
+
+\input{tables/tab_domains}
+
+\subsection{Degradation operators}
+
+Five image-level operators are applied to the \emph{test} images only, at three severity levels,
+giving 15 conditions. The names denote image-space perturbations, not physical simulations of
+underwater weather or of the water column; the same operator is applied to both domains. Labels
+are untouched; for the downscale operator the detector's 640 px input resamples the image, so
+the object occupies fewer pixels without a change in input resolution.
+Table~\ref{tab:operators} lists the parameters. Operators are deterministic given the image and
+level, and the same generated files are used for every checkpoint, which makes conditions
+comparable across models without re-generation noise.
+
+\input{tables/tab_operators}
+
+\subsection{Detectors and training}
+
+We train YOLOv8n~\cite{jocher2023yolov8}, YOLOv10n~\cite{wang2024yolov10},
+YOLOv11n~\cite{ultralytics2024yolo11}, YOLOv12n~\cite{tian2025yolov12}, and
+RT-DETR-l~\cite{zhao2024rtdetr} from COCO-pretrained weights under one recipe: 640\,px input, batch 16,
+150 epochs, no early stopping, default augmentation. RT-DETR uses 100 epochs, the value its
+reference implementation recommends. All runs use a single Apple M-series GPU. Each run has a
+fixed seed; the degradation, box-level and cross-environment tables use the seed-0 checkpoint for
+replicated architectures, while Section~\ref{sec:results} reports the spread across seeds.
+
+One additional checkpoint augments YOLOv12n with a frequency-spatial enhancement (FSE) module in
+the feature pyramid; we denote it YOLOv12n+FSE. It is a companion variant rather than one of the
+four base YOLO checkpoints, and is replicated three times. The four base YOLO checkpoints are
+YOLOv8n, YOLOv10n, YOLOv11n and YOLOv12n. The panel spans four YOLO generations, a gated variant
+and one transformer detector; it is a slice of current practice, not an exhaustive survey.
+
+\subsection{Detection metrics}
+
+Standard COCO metrics are computed with the reference implementation~\cite{lin2014coco}: mAP50 and
+mAP50-95 at the default confidence sweep. For summary we use mean performance under corruption
+(mPC), the unweighted mean of mAP50 over all 15 degraded conditions, and relative robustness
+RR\,=\,mPC\,/\,mAP50$_{\text{clean}}$, following the corruption-robustness
+convention~\cite{hendrycks2019imagenetc}.
+
+Because the two domains have very different clean baselines, a relative drop confounds the
+degradation with the baseline. We therefore report each degradation two ways: the absolute drop
+$\Delta$mAP50 = mAP50$_{\text{clean}} - $ mAP50$_{\text{degraded}}$, which is comparable across
+domains, and the relative drop $\Delta$mAP50 $/$ mAP50$_{\text{clean}}$, which is the conventional
+but baseline-dependent form. The cross-environment analysis treats the absolute drop as primary and
+quotes the relative drop only where the magnitude differs (Section~\ref{sec:results}).
+
+\subsection{Box-level decomposition}
+
+mAP50 aggregates over thresholds and localisation; to see the failure mode we fix an operating
+point and count boxes. At confidence 0.25 and IoU 0.5 we match predictions to ground truth greedily
+and report the two rates in Equation~\ref{eq:boxrates}:
+\begin{equation}
+  \text{miss rate} = \frac{\mathrm{FN}}{\mathrm{TP}+\mathrm{FN}}, \qquad
+  \text{false-alarm rate} = \frac{\mathrm{FP}}{\mathrm{TP}+\mathrm{FP}} .
+  \label{eq:boxrates}
+\end{equation}
+In Equation~\ref{eq:boxrates}, the first quantity is the fraction of real debris the system does
+not report; the second is the fraction of reported boxes that are wrong. A detector can trade one
+for the other without changing mAP50 much, which is exactly the case we observe.
+
+\subsection{Statistics}
+
+Confidence intervals for paired changes in box-level rates come from 2{,}000 bootstrap resamples
+of the test images, drawn once and reused across conditions so that differences between conditions
+are paired on the same images~\cite{efron1993bootstrap}. A paired difference is called significant
+when its 95\% interval excludes zero. Checksums are fixed at 20260729 for the resampling.
+Bootstrap intervals for these paired changes are reported in Table~\ref{tab:ci}; for mAP we report
+the seed standard deviation where several runs exist and treat single-run values as point
+estimates.

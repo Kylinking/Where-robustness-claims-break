@@ -1,0 +1,21 @@
+% auto-generated
+\begin{table}[t]
+\centering
+\small
+\caption{Threshold sensitivity. Box-level miss/false-alarm rates at the common threshold 0.25
+(Table~\ref{tab:box}) and at each architecture's own F1-optimal threshold on the clean test split.
+All values use the seed-0 checkpoint.}
+\label{tab:f1}
+\begin{tabular}{lccc}
+\toprule
+Model & F1-opt threshold & Miss / false alarm at 0.25 & Miss / false alarm at F1-opt \\
+\midrule
+YOLOv8n & 0.263 & 0.532 / 0.511 & 0.540 / 0.506 \\
+YOLOv10n & 0.281 & 0.513 / 0.504 & 0.527 / 0.490 \\
+YOLOv11n & 0.346 & 0.508 / 0.484 & 0.537 / 0.443 \\
+YOLOv12n & 0.437 & 0.499 / 0.441 & 0.577 / 0.354 \\
+YOLOv12n+FSE & 0.472 & 0.509 / 0.445 & 0.597 / 0.355 \\
+RT-DETR-l & 0.556 & 0.422 / 0.602 & 0.518 / 0.417 \\
+\bottomrule
+\end{tabular}
+\end{table}

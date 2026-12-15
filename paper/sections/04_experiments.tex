@@ -1,0 +1,147 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Clean baselines}
+
+Table~\ref{tab:clean} reports the clean test results, with replicated architectures averaged
+over runs. Six architectures (four base YOLO models, one FSE variant and one transformer-based
+detector) land inside a window of 0.021 mAP50, from 0.427 to 0.448. Five of the six detectors have two or
+three training runs; RT-DETR-l is a single run. Precision varies more than mAP50 does, from 0.512
+to 0.574, which already hints that the models differ in where they set their operating point
+rather than in how well they rank detections.
+
+\input{tables/tab_clean}
+
+\subsection{How much of the ranking is variance}
+
+Seed noise is not a single number. Three seeds of YOLOv12n give clean mAP50 of 0.430, 0.440 and
+0.465 (mean 0.445, SD 0.015), and three seeds of the gated variant give 0.445, 0.449 and 0.439
+(SD 0.004). Two seeds of YOLOv10n give 0.422 and 0.454 (span 0.032), and two seeds of YOLOv11n
+give 0.427 and 0.469 (span 0.041). The seed standard deviation ranges from 0.004 to 0.021 across
+the architectures we replicated; the two-seed spans of YOLOv10n and YOLOv11n both exceed the 0.021
+window spanned by the six architecture means. Replicating one model to estimate the noise floor
+of a benchmark would have understated it.
+
+The practical consequence is narrow but sharp. Every pairwise claim involving YOLOv10n or
+YOLOv11n is unsupported by one run. YOLOv12n moves by 0.035 across its three seeds, also wider
+than the between-architecture window, so the ordering of the middle four architectures is not
+resolved by the runs we have.
+
+Split variance dominates both. Evaluating YOLOv12n+FSE on its own test split for four group-wise
+splits gives 0.373, 0.445, 0.527 and 0.574 (mean 0.480, SD 0.077), twenty times the
+smallest seed SD and four times the largest. The split, not the seed and not the architecture, is
+the largest single source of variance in this benchmark (Fig.~\ref{fig:variance}).
+
+\paragraph{The companion module.} With three seeds of each variant, the gating module changes
+clean mAP50 by $-0.001$ (0.444 versus 0.445). At level 3 it lowers rain/fog mAP50 by 0.043 and
+night by 0.023, and raises reflection by 0.011; each difference is within or near the level-3
+seed standard deviations (0.020 to 0.047). The module is therefore reported as a negative result:
+it does not improve clean accuracy or robustness, and the single-seed impression that it helps
+reflection (0.281 versus 0.221) disappears once seeds are replicated.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/fig3_variance.pdf}
+\caption{Split variance is about four times the largest seed SD and twenty times the smallest.
+Bars are standard deviations: split (four group-wise splits of YOLOv12n+FSE), seed (two or three
+seeds for the five replicated architectures), and between-architecture (six architecture means).}
+\label{fig:variance}
+\end{figure}
+
+\subsection{Degradation degrades, but not uniformly}
+
+Table~\ref{tab:deg} and Fig.~\ref{fig:conditions} summarise the damage of each operator.
+At the harshest level, night is the most damaging operator for every detector:
+mAP50 falls to 0.09--0.18, a relative loss of 59 to 79 percent. Reflection removes 23 to 53 percent,
+rain/fog 16 to 50 percent, turbidity between a 22 percent loss and a 5 percent gain, and small-object
+degradation 10 to 26 percent.
+
+The ordering is stable across architectures with one instructive exception: RT-DETR-l loses only
+23 percent to reflection, less than half of what any of the four base YOLO checkpoints loses, while losing 79 percent
+to night, more than any of them. Condition severity is therefore not a property of the condition
+alone; it interacts with the architecture.
+
+\input{tables/tab_deg}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/fig1_conditions.pdf}
+\caption{Night removes the most mAP50 for every detector; reflection is the second most damaging operator for the four base YOLO checkpoints. Lines connect the clean baseline (level 0) through levels 1 to 3; one line per seed-0 detector.}
+\label{fig:conditions}
+\end{figure}
+
+\subsection{Where the error goes}
+
+Table~\ref{tab:box} and Fig.~\ref{fig:prspace} are the core of the paper. At a fixed threshold of
+0.25, night lowers mAP50 mainly by pushing the system toward misses: the miss rate rises from about
+0.50 to 0.80--0.89 on the four base YOLO checkpoints, with paired bootstrap intervals far from zero
+(Table~\ref{tab:ci}). False-alarm rates also rise for three of the four base checkpoints, but by
+less than under reflection.
+
+Reflection is different in kind. It raises the miss rate by 0.13 to 0.15 and the false-alarm rate by
+0.24 to 0.26 simultaneously, on all four base YOLO checkpoints, both intervals excluding zero
+(Table~\ref{tab:ci}). The detector
+becomes both blinder and noisier. No mAP50 column distinguishes this from a condition that only
+blinds; the two failure modes cancel in the aggregate.
+
+Turbidity and small-object degradation are directional. Turbidity mainly adds false alarms, with the
+smallest miss-rate increase of the five operators (0.04 to 0.08). Small-object degradation mainly
+adds misses and slightly reduces false alarms on two of the four base YOLO checkpoints, which is the signature of a
+detector that has become conservative rather than confused.
+
+\input{tables/tab_box}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/fig2_prspace.pdf}
+\caption{Reflection moves both the miss and false-alarm rates, while night moves mainly the miss rate. Arrows show the shift from clean (hollow) to each level-3 condition (filled), one colour per seed-0 detector, at a fixed threshold of 0.25.}
+\label{fig:prspace}
+\end{figure}
+
+\subsection{Absolute losses overlap except for reflection}
+
+Table~\ref{tab:cross} and Fig.~\ref{fig:crossdomain} report the level-3 degradation as an
+absolute drop in mAP50, so the comparison is not inflated by the two domains' different clean
+baselines (about 0.42--0.45 versus 0.71--0.72). Domain 1 contributes five checkpoints and Domain 2
+three; YOLOv8n, YOLOv11n and YOLOv12n have checkpoints in both and form the three matched
+architectures used for paired statements.
+
+Across all eight checkpoints, night removes 0.25--0.34 mAP50 and is the worst operator in both
+domains. Rain/fog removes 0.07--0.21, turbidity ranges from a 0.02 gain to a 0.15 loss, and
+small-object degradation removes 0.04--0.11. These four operators have overlapping absolute-loss
+ranges across the two domains: night 0.25--0.34 in Domain 1 and 0.30--0.33 in Domain 2; rain/fog
+0.07--0.21 and 0.16--0.18; turbidity $-$0.02--0.09 and 0.08--0.15; small object 0.05--0.11 and
+0.04--0.05. The mean differences are smaller than reflection's and are not uniform in sign: for
+example, YOLOv11n is slightly better under turbidity in Domain 1 but 0.15 worse in Domain 2.
+Overlapping ranges therefore do not mean that degradation severity transfers unchanged.
+
+Across all eight checkpoints, reflection is the exception: its absolute loss is 0.10--0.22 in
+Domain 1 and 0.011--0.016 in Domain 2, while the other four operators' ranges all overlap. On the
+three matched YOLO architectures the contrast is 0.20--0.21 versus 0.011--0.016, a factor of
+thirteen to twenty; within these three, turbidity also separates (Domain 1 losses $-$0.02--0.03,
+Domain 2 0.08--0.15), so the all-eight claim is about range overlap rather than the absence of a
+turbidity effect. Box-level counts are available for YOLOv8n and YOLOv11n in both domains: in Domain 1
+reflection raises both the miss and the false-alarm rate; in Domain 2 it raises the miss rate by
+0.01--0.03 while the false-alarm rate is unchanged ($-$0.01 to 0.00). Reflection changes the
+failure mode, not only the score.
+
+In Domain 1 the scene is darker and has lower contrast (Table~\ref{tab:domains}), so a bright
+ellipse blended over a target changes the local edge more than the same ellipse does in the
+bright, high-contrast Domain 2. The domains also differ in platform, target scale and target
+density, so we treat this as an environment-level interaction, not as an effect of water clarity
+alone.
+
+Night is the only operator that is worst in both domains in absolute terms (0.25--0.34), across
+all eight checkpoints, which makes it the one ranking we state without an environment qualifier.
+The relative-drop view tells a different story: night appears to cost 59--79\% in Domain 1 but
+only 42--47\% in Domain 2, but that is a denominator effect of the higher clean baseline; the
+same absolute loss is divided by a larger number.
+
+\input{tables/tab_cross}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig4_crossdomain.pdf}
+\caption{Absolute mAP50 drop at level 3 for the three YOLO architectures available in both domains. Reflection shows the largest cross-environment separation; turbidity also separates within these three, but its Domain 1 losses are small and include a gain. All values use seed-0 checkpoints.}
+\label{fig:crossdomain}
+\end{figure}

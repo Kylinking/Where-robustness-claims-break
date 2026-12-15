@@ -1,0 +1,5 @@
+run,split,data,images,map50,map50_95,precision,recall
+tc_s0,split0,datasets/merged/trashcan.yaml,635,0.4449,0.2525,0.6119,0.4517
+tc_s1_split,split1,datasets/var/trashcan_s1/trashcan_s1.yaml,711,0.5743,0.2850,0.6822,0.5527
+tc_s2_split,split2,datasets/var/trashcan_s2/trashcan_s2.yaml,602,0.5267,0.2789,0.6102,0.5440
+tc_s3_split,split3,datasets/var/trashcan_s3/trashcan_s3.yaml,740,0.3727,0.1864,0.4485,0.4417

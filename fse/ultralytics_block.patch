@@ -1,0 +1,124 @@
+--- a/ultralytics/nn/modules/block.py	2026-11-16 01:18:22
++++ b/ultralytics/nn/modules/block.py	2026-12-15 00:02:05
+@@ -182,7 +182,7 @@
+         y = [x]
+         y.extend(m(y[-1]) for m in self.m)
+         y = self.ec(self.sc(torch.cat(y, 1)))
+-        return y + x if self.add else y
++        return self.fse_gate(y) if hasattr(self, "fse_gate") else y + x if self.add else y
+ 
+ 
+ class SPP(nn.Module):
+@@ -248,7 +248,7 @@
+                 else self.m(y[-1])
+             )
+         y = self.cv2(torch.cat(y, 1))
+-        return y + x if getattr(self, "add", False) else y
++        return self.fse_gate(y) if hasattr(self, "fse_gate") else y + x if getattr(self, "add", False) else y
+ 
+ 
+ class C1(nn.Module):
+@@ -1654,7 +1654,7 @@
+             y.extend(m(y[-1]) for m in self.m)
+         else:
+             y = self.m(x)
+-        return y
++        return self.fse_gate(y) if hasattr(self, "fse_gate") else y
+ 
+ 
+ class AAttn(nn.Module):
+@@ -1875,6 +1875,7 @@
+             else C3k(c_, c_, 2, shortcut, g)
+             for _ in range(n)
+         )
++        self.fse_gate = FreqSpatialGate(c2)
+ 
+     def forward(self, x: torch.Tensor) -> torch.Tensor:
+         """Forward pass through A2C2f layer.
+@@ -1890,7 +1891,7 @@
+         y = self.cv2(torch.cat(y, 1))
+         if self.gamma is not None:
+             return x + self.gamma.view(-1, self.gamma.shape[0], 1, 1) * y
+-        return y
++        return self.fse_gate(y) if hasattr(self, "fse_gate") else y
+ 
+ 
+ class SwiGLUFFN(nn.Module):
+@@ -2123,3 +2124,77 @@
+         z, log_det = self.backward_p(x)
+         # Closed-form log N(z; 0, I) in 2-D; fp32 keeps z**2 from overflowing under AMP.
+         return -0.5 * (z.float() ** 2).sum(-1) - math.log(2 * math.pi) + log_det
++
++
++# ================= 新增：频域小波下采样 + 空间注意力 =================
++class HWD(nn.Module):
++    """
++    Haar Wavelet Downsampling (频域小波无损下采样)
++    将输入特征图在频域分解为低频近似分量(LL)与高频细节分量(LH, HL, HH)，保留水下模糊目标边缘并降低参数量
++    """
++    def __init__(self, in_ch, out_ch):
++        super().__init__()
++        self.conv_bn_relu = nn.Sequential(
++            nn.Conv2d(in_ch * 4, out_ch, kernel_size=1, stride=1, bias=False),
++            nn.BatchNorm2d(out_ch),
++            nn.SiLU()
++        )
++
++    def forward(self, x):
++        # 纯 PyTorch 实现 2D Haar 小波变换，100% 兼容 Mac MPS 与 CUDA
++        x01 = x[:, :, 0::2, :] / 2.0
++        x02 = x[:, :, 1::2, :] / 2.0
++        x1 = x01[:, :, :, 0::2]
++        x2 = x02[:, :, :, 0::2]
++        x3 = x01[:, :, :, 1::2]
++        x4 = x02[:, :, :, 1::2]
++        
++        ll = x1 + x2 + x3 + x4  # 低频水体背景分量
++        lh = -x1 - x2 + x3 + x4 # 水平高频边缘分量
++        hl = -x1 + x2 - x3 + x4 # 垂直高频边缘分量
++        hh = x1 - x2 - x3 + x4  # 对角高频纹理分量
++        
++        out = torch.cat([ll, lh, hl, hh], dim=1)
++        return self.conv_bn_relu(out)
++
++
++class FreqSpatialGate(nn.Module):
++    """
++    轻量化频域-空间双域门控增强模块 (Frequency-Spatial Dual-Domain Gate)
++    结合离散频域高频边缘提取与坐标空间注意力，采用残差门控结构，零损伤兼容预训练权重
++    """
++    def __init__(self, channels, reduction=8):
++        super().__init__()
++        mid_ch = max(8, channels // reduction)
++        # 频域分支：利用 2x2 平均池化与原图的差值提取高频边缘轮廓（等效 Haar 高频分量）
++        self.freq_pool = nn.AvgPool2d(kernel_size=2, stride=1, padding=0)
++        self.freq_conv = nn.Conv2d(channels, channels, kernel_size=1, groups=channels, bias=False)
++        
++        # 空间分支：水平与垂直方向坐标空间注意力
++        self.conv1 = nn.Conv2d(channels, mid_ch, kernel_size=1, bias=False)
++        self.bn1 = nn.BatchNorm2d(mid_ch)
++        self.act = nn.SiLU()
++        self.conv_h = nn.Conv2d(mid_ch, channels, kernel_size=1, bias=False)
++        self.conv_w = nn.Conv2d(mid_ch, channels, kernel_size=1, bias=False)
++        
++        # 零初始化残差缩放系数 alpha，确保训练第 1 轮 100% 继承原版预训练模型精度！
++        self.alpha = nn.Parameter(torch.zeros(1))
++
++    def forward(self, x):
++        # 1. 提取频域高频细节 (原图 - 低频平滑图)
++        x_pad = torch.nn.functional.pad(x, (0, 1, 0, 1), mode='replicate')
++        high_freq = x - self.freq_pool(x_pad)
++        freq_feat = self.freq_conv(high_freq)
++
++        # 2. 提取空间位置显著性权重
++        n, c, h, w = x.size()
++        x_h = x.mean(dim=3, keepdim=True)
++        x_w = x.mean(dim=2, keepdim=True).permute(0, 1, 3, 2)
++        y = self.act(self.bn1(self.conv1(torch.cat([x_h, x_w], dim=2))))
++        x_h, x_w = torch.split(y, [h, w], dim=2)
++        spatial_weight = self.conv_h(x_h).sigmoid() * self.conv_w(x_w.permute(0, 1, 3, 2)).sigmoid()
++
++        # 3. 频域高频细节经空间权重调制后，以残差形式注入原特征
++        return x + self.alpha * (freq_feat * spatial_weight)
++
++

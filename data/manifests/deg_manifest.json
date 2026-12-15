@@ -1,0 +1,46 @@
+{
+ "source": "datasets/merged/trashcan/images/test",
+ "images": 635,
+ "conditions": {
+  "reflection": {
+   "operator": "specular highlight, alpha 0.12+0.08*level, 1+level ellipses",
+   "levels": {
+    "1": "reflection_l1",
+    "2": "reflection_l2",
+    "3": "reflection_l3"
+   }
+  },
+  "dark": {
+   "operator": "gamma 1+0.9*level, gaussian noise sigma 4*level",
+   "levels": {
+    "1": "dark_l1",
+    "2": "dark_l2",
+    "3": "dark_l3"
+   }
+  },
+  "rain": {
+   "operator": "fog blend 0.16*level, 120*level rain streaks",
+   "levels": {
+    "1": "rain_l1",
+    "2": "rain_l2",
+    "3": "rain_l3"
+   }
+  },
+  "turbid": {
+   "operator": "tint blend 0.10+0.10*level, contrast 1-0.12*level",
+   "levels": {
+    "1": "turbid_l1",
+    "2": "turbid_l2",
+    "3": "turbid_l3"
+   }
+  },
+  "small": {
+   "operator": "downscale 0.65/0.52/0.40",
+   "levels": {
+    "1": "small_l1",
+    "2": "small_l2",
+    "3": "small_l3"
+   }
+  }
+ }
+}

@@ -1,0 +1,37 @@
+\begin{abstract}
+\noindent
+Robustness of aquatic debris detectors is usually reported as a table of mAP50 values under a
+few conditions. Recent waterborne evaluations have begun to widen the protocol to more datasets,
+many corruption types, and repeated runs; they report aggregate scores and, where runs are
+repeated, their averages. We test what such scores leave out: whether degradation moves the
+operating point toward misses or toward false alarms, and how much of the reported ranking
+survives seed and split variation. We use two public benchmarks, an underwater ROV debris domain
+(TrashCan, 5{,}045 images) and a turbid-surface floating-debris domain (Turbid-floater, 2{,}998
+images), train six detectors under one fixed recipe, apply five controlled degradation operators
+at three severity levels each, and report both mAP50 and box-level miss and false-alarm rates at
+a fixed operating point. Three results organise the paper.
+First, degradation does not simply lower performance, it moves the operating point. In the
+underwater domain, night lowers mAP50 the most and does so mainly by raising the miss rate: at a
+fixed threshold of 0.25, the miss rate rises from about 0.50 to 0.80--0.89 on the four base YOLO
+checkpoints, with smaller false-alarm increases. Reflection raises the miss rate by 0.13--0.15 and
+the false-alarm rate by 0.24--0.26 at the same time, a failure mode invisible in mAP50.
+Second, seed noise is architecture-dependent: standard deviations of clean mAP50 span 0.004 to
+0.021 across the five replicated architectures, and the two-seed spans of YOLOv10n (0.032) and
+YOLOv11n (0.041) both exceed the 0.021 window of architecture means.
+Third, the cross-environment picture depends on the metric. Across all eight checkpoints (five
+underwater, three turbid-surface), the four non-reflection operators have overlapping absolute-loss
+ranges across domains; reflection is the only operator whose absolute costs separate cleanly.
+On the three YOLO architectures present in both domains, reflection removes 0.20--0.21 mAP50 in
+the underwater domain but only 0.011--0.016 in the turbid-surface domain, a factor of thirteen to
+twenty, while night is worst in both domains. The apparent cross-environment disagreement in the
+relative view is largely a denominator effect of the two domains' different clean baselines
+(about 0.43 versus 0.71).
+We conclude that relative robustness rankings measured in one environment are not external
+validity evidence, and we release the splits, degradation parameters, and evaluation code so that
+the claim can be challenged at the level of the numbers rather than the prose.
+
+\vspace{0.5em}
+\noindent\textbf{Keywords:} aquatic debris detection; underwater and turbid-surface benchmarks;
+robustness evaluation; image degradation; box-level error decomposition; external validity;
+reproducible benchmarks.
+\end{abstract}

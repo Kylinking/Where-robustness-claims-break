@@ -1,0 +1,25 @@
+tc_s0 trashcan.yaml images=635 tp=412 fp=330 fn=427 miss=0.5089 false_alarm=0.4447
+tc_s0 reflection_l3.yaml images=635 tp=308 fp=514 fn=531 miss=0.6329 false_alarm=0.6253
+tc_s0 dark_l3.yaml images=635 tp=136 fp=192 fn=703 miss=0.8379 false_alarm=0.5854
+tc_s0 rain_l3.yaml images=635 tp=187 fp=144 fn=652 miss=0.7771 false_alarm=0.4350
+tc_s0 turbid_l3.yaml images=635 tp=330 fp=327 fn=509 miss=0.6067 false_alarm=0.4977
+tc_s0 small_l3.yaml images=635 tp=306 fp=203 fn=533 miss=0.6353 false_alarm=0.3988
+y11n_s0 trashcan.yaml images=635 tp=413 fp=388 fn=426 miss=0.5077 false_alarm=0.4844
+y11n_s0 reflection_l3.yaml images=635 tp=288 fp=857 fn=551 miss=0.6567 false_alarm=0.7485
+y11n_s0 dark_l3.yaml images=635 tp=106 fp=193 fn=733 miss=0.8737 false_alarm=0.6455
+y11n_s0 rain_l3.yaml images=635 tp=265 fp=248 fn=574 miss=0.6841 false_alarm=0.4834
+y11n_s0 turbid_l3.yaml images=635 tp=383 fp=363 fn=456 miss=0.5435 false_alarm=0.4866
+y11n_s0 small_l3.yaml images=635 tp=335 fp=289 fn=504 miss=0.6007 false_alarm=0.4631
+y10n_s0 trashcan.yaml images=635 tp=409 fp=416 fn=430 miss=0.5125 false_alarm=0.5042
+y10n_s0 reflection_l3.yaml images=635 tp=299 fp=850 fn=540 miss=0.6436 false_alarm=0.7398
+y10n_s0 dark_l3.yaml images=635 tp=89 fp=95 fn=750 miss=0.8939 false_alarm=0.5163
+y10n_s0 rain_l3.yaml images=635 tp=180 fp=290 fn=659 miss=0.7855 false_alarm=0.6170
+y10n_s0 turbid_l3.yaml images=635 tp=344 fp=480 fn=495 miss=0.5900 false_alarm=0.5825
+y10n_s0 small_l3.yaml images=635 tp=264 fp=277 fn=575 miss=0.6853 false_alarm=0.5120
+y8n_s0 trashcan.yaml images=635 tp=393 fp=410 fn=446 miss=0.5316 false_alarm=0.5106
+y8n_s0 reflection_l3.yaml images=635 tp=287 fp=841 fn=552 miss=0.6579 false_alarm=0.7456
+y8n_s0 dark_l3.yaml images=635 tp=140 fp=310 fn=699 miss=0.8331 false_alarm=0.6889
+y8n_s0 rain_l3.yaml images=635 tp=233 fp=280 fn=606 miss=0.7223 false_alarm=0.5458
+y8n_s0 turbid_l3.yaml images=635 tp=361 fp=454 fn=478 miss=0.5697 false_alarm=0.5571
+y8n_s0 small_l3.yaml images=635 tp=308 fp=257 fn=531 miss=0.6329 false_alarm=0.4549
+box metrics done Sat Dec 12 16:02:50 CST 2026

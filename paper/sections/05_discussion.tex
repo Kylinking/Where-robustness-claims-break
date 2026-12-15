@@ -1,0 +1,70 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Why reflection separates the environments.} A synthetic operator has no intrinsic
+severity; its effect depends on what it removes relative to what the detector needs. Domain 1 is
+an underwater ROV domain whose images are darker and lower-contrast (luminance 0.325 versus 0.539,
+RMS contrast 0.119 versus 0.187; Table~\ref{tab:domains}), so a bright ellipse blended over a
+target changes the local edge more than the same ellipse in Domain 2, which is brighter and
+higher-contrast. The remaining operators are global contrast- or scale-reducing perturbations;
+their absolute-loss ranges overlap across domains, although their central tendencies and signs can
+differ. Turbidity is the clearest example: it is a small gain for YOLOv11n underwater and a 0.15
+loss on the turbid surface. Because the domains also differ in platform, target size and target
+density, we read the reflection result as an environment-level interaction, not as an effect of
+water clarity alone.
+
+\paragraph{Relation to multi-dataset corruption evaluations.} Wang et al.~\cite{wang2024cai}
+report that corruption susceptibility is similar across their models and datasets, whereas the
+relative operator rankings in our two environments differ. The two statements concern different
+conditions. Their comparison uses fifteen generic ImageNet-C corruptions, three maritime datasets
+and a relative mAP preservation rate; ours uses five task-specific operators, an underwater ROV
+environment and a turbid-surface environment, and reports absolute and relative changes
+separately. In absolute terms, the ranges of the four non-reflection operators overlap across
+environments, while reflection separates by a factor of six to twenty (thirteen to twenty on the
+three matched architectures); its cost tracks local
+luminance, contrast and target scale. The relative differences of the remaining four are mostly a
+baseline effect. Our result therefore does not show that robustness rankings are unreliable in
+general. It identifies one operator whose absolute loss separates the two environments and shows
+that the others' relative losses largely follow the clean baseline. Raisi~\cite{raisi2026array}
+reports a related pattern under a different shift: detector rankings measured on development
+videos change on held-out source groups. The perturbation there is new video sources rather than
+a controlled operator, but it supports the same caution about treating a single-set ranking as
+external validity evidence.
+
+\paragraph{What a robustness table should report.} Three additions survive our own variance
+checks. First, the number of seeds, and a seed-variance estimate for at least the model the
+conclusions centre on; without it a 0.03 gap is unreadable. Second, a box-level decomposition at a
+declared operating point, because mAP50 cannot distinguish an operator that silences the detector
+from one that makes it hallucinate, and the difference determines whether a deployment needs a
+more sensitive threshold or a stricter one. Third, the environment in which the ordering was
+measured, stated as a condition of validity rather than as a detail of the setup.
+
+\paragraph{Relative robustness is a baseline-dependent ratio.} Across the 16 checkpoints for which
+clean and 15-condition mAP50 are available (13 in the underwater domain and 3 in the
+turbid-surface domain), clean mAP50 and RR are strongly correlated (Pearson $r = 0.76$, $n=16$):
+checkpoints with higher clean accuracy also have higher RR. This is largely a between-domain
+pattern. The turbid-surface domain has both a higher clean baseline (0.71--0.72 versus 0.42--0.47)
+and higher RR (0.89--0.91 versus 0.73--0.86), while within the underwater domain the relation is
+weak ($r = 0.07$, $n=13$). We therefore treat RR as a descriptive ratio rather than a separate
+robustness axis, and compare environments in absolute mAP50.
+
+\paragraph{The cost of the extra evidence.} Every additional metric on a fixed set of runs comes
+from the same inference pass: the box-level counts are obtained while mAP is computed, and the
+cross-environment comparison requires a second dataset and its checkpoints. The expensive parts
+are seeds and splits, not metrics. A paper can therefore afford the decomposition long before it
+can afford replication, which is a useful ordering for a field with limited compute.
+
+\paragraph{Limitations.} The degradations are synthetic and their parameters were chosen by us; a
+real camera at night differs from a gamma-and-noise simulation in ways we do not measure. The
+benchmarks are single-class, and the turbid-surface domain has only three checkpoints, so the
+cross-environment comparison rests on three architectures rather than six, and box-level counts
+are available for only two of them. The fixed confidence threshold of
+0.25 is not equally calibrated across architectures: RT-DETR emits more boxes than a YOLO head
+at the same threshold, which inflates its false-alarm rate relative to the others.
+Table~\ref{tab:f1} recomputes the clean operating point at each model's F1-optimal threshold:
+RT-DETR's false-alarm rate falls from 0.602 to 0.417, while its miss rate rises from 0.422 to
+0.518, so its apparent advantage on misses does not survive recalibration either. The two domains
+also differ in medium, platform, target type and distribution, so the comparison is
+cross-environment and does not isolate a water-clarity effect. Finally, two environments are a
+sample of two; the claim we defend is that rankings can fail to transfer, not that they always
+fail to.

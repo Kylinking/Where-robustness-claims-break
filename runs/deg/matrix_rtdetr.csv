@@ -1,0 +1,17 @@
+model,condition,map50,map50_95,precision,recall
+rtdetr_l_s0,clean,0.4274,0.2377,0.5684,0.4875
+rtdetr_l_s0,reflection_l1,0.4152,0.2358,0.5601,0.4565
+rtdetr_l_s0,reflection_l2,0.3835,0.2157,0.5054,0.4470
+rtdetr_l_s0,reflection_l3,0.3273,0.1717,0.4438,0.3981
+rtdetr_l_s0,dark_l1,0.3834,0.2149,0.5645,0.4017
+rtdetr_l_s0,dark_l2,0.2234,0.1255,0.4910,0.2541
+rtdetr_l_s0,dark_l3,0.0908,0.0497,0.2781,0.1585
+rtdetr_l_s0,rain_l1,0.3838,0.2008,0.5088,0.4422
+rtdetr_l_s0,rain_l2,0.3749,0.1922,0.5435,0.3886
+rtdetr_l_s0,rain_l3,0.3221,0.1553,0.5443,0.3266
+rtdetr_l_s0,turbid_l1,0.4203,0.2296,0.5434,0.5054
+rtdetr_l_s0,turbid_l2,0.4191,0.2192,0.5387,0.4839
+rtdetr_l_s0,turbid_l3,0.3975,0.2044,0.5437,0.4246
+rtdetr_l_s0,small_l1,0.4095,0.2228,0.5696,0.4638
+rtdetr_l_s0,small_l2,0.3915,0.2075,0.5485,0.4613
+rtdetr_l_s0,small_l3,0.3454,0.1797,0.4984,0.4291

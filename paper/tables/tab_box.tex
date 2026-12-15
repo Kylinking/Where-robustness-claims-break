@@ -1,0 +1,24 @@
+% auto-generated
+\begin{table*}[t]
+\centering
+\small
+\caption{Box-level operating-point behaviour at a fixed confidence threshold 0.25 and IoU 0.5.
+Each cell is miss rate / false-alarm rate, where miss = FN/(TP+FN) and false alarm = FP/(TP+FP).
+Reporting both separates failure modes that mAP50 conflates. The four base YOLO checkpoints are
+YOLOv8n, YOLOv10n, YOLOv11n and YOLOv12n; YOLOv12n+FSE is the companion variant. All values use
+the seed-0 checkpoint.}
+\label{tab:box}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lcccccc}
+\toprule
+Model & Clean & Reflection & Night & Rain/fog & Turbidity & Small obj. \\
+\midrule
+YOLOv8n & 0.53 / 0.51 & 0.66 / 0.75 & 0.83 / 0.69 & 0.72 / 0.55 & 0.57 / 0.56 & 0.63 / 0.45 \\
+YOLOv10n & 0.51 / 0.50 & 0.64 / 0.74 & 0.89 / 0.52 & 0.79 / 0.62 & 0.59 / 0.58 & 0.69 / 0.51 \\
+YOLOv11n & 0.51 / 0.48 & 0.66 / 0.75 & 0.87 / 0.65 & 0.68 / 0.48 & 0.54 / 0.49 & 0.60 / 0.46 \\
+YOLOv12n & 0.50 / 0.44 & 0.65 / 0.70 & 0.80 / 0.63 & 0.62 / 0.48 & 0.56 / 0.46 & 0.63 / 0.37 \\
+YOLOv12n+FSE & 0.51 / 0.44 & 0.63 / 0.63 & 0.84 / 0.59 & 0.78 / 0.44 & 0.61 / 0.50 & 0.64 / 0.40 \\
+RT-DETR-l & 0.42 / 0.60 & 0.52 / 0.68 & 0.83 / 0.79 & 0.59 / 0.66 & 0.48 / 0.64 & 0.54 / 0.57 \\
+\bottomrule
+\end{tabular}
+\end{table*}

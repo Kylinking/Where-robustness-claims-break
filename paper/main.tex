@@ -1,0 +1,47 @@
+% !TEX program = pdflatex
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage{placeins}
+
+% ---- working macros ----
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\pending}[1]{\textcolor{orange}{[PENDING: #1]}}
+\newcommand{\nummiss}{0.51}
+\newcommand{\figplaceholder}[2]{%
+  \fbox{\begin{minipage}[c][0.30\textwidth][c]{0.92\textwidth}
+  \centering\small FIGURE PLACEHOLDER\par\vspace{2mm}
+  \texttt{\detokenize{#1}}\par\vspace{1mm}#2
+  \end{minipage}}}
+
+\title{Where robustness claims break: a two-domain, box-level evaluation of
+  aquatic debris detectors under controlled image degradation}
+\author{Anonymous}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\input{sections/00_abstract}
+\input{sections/01_intro}
+\input{sections/02_related}
+\input{sections/03_method}
+\input{sections/04_experiments}
+\input{sections/05_discussion}
+\input{sections/06_conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\input{sections/90_appendix}
+
+\end{document}

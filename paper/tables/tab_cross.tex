@@ -1,0 +1,30 @@
+% Hand-maintained table: absolute mAP50 drop at level 3, per domain.
+% Values = clean mAP50 minus degraded (level 3) mAP50, computed from runs/deg/*.csv.
+% Positive = worse. Negative = gain (YOLOv11n gains slightly under turbidity in domain 1).
+% Domain 1 rows: YOLOv8n, YOLOv10n, YOLOv11n, YOLOv12n, RT-DETR-l. Domain 2 rows: YOLOv8n, YOLOv11n, YOLOv12n.
+\begin{table}[t]
+\centering
+\small
+\caption{Absolute mAP50 drop at level 3 per domain, $\Delta$mAP50 = clean $-$ degraded (larger is worse).
+Domain 1 is the underwater ROV benchmark; Domain 2 is the turbid-surface benchmark. Rows marked
+$\ast$ have checkpoints in both domains and form the three matched YOLO architectures used for
+paired comparisons. YOLOv10n and RT-DETR-l are single-domain rows in this table; YOLOv12n+FSE
+is not evaluated in Domain 2. All values use the seed-0 checkpoint.}
+\label{tab:cross}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llcccccc}
+\toprule
+Domain & Model & Clean & Reflection & Night & Rain/fog & Turbidity & Small obj. \\
+\midrule
+Domain 1 & YOLOv8n$^\ast$ & 0.423 & 0.211 & 0.297 & 0.157 & 0.028 & 0.055 \\
+Domain 1 & YOLOv10n & 0.422 & 0.223 & 0.289 & 0.213 & 0.094 & 0.108 \\
+Domain 1 & YOLOv11n$^\ast$ & 0.427 & 0.202 & 0.295 & 0.115 & $-$0.022 & 0.053 \\
+Domain 1 & YOLOv12n$^\ast$ & 0.430 & 0.209 & 0.253 & 0.069 & 0.026 & 0.046 \\
+Domain 1 & RT-DETR-l & 0.427 & 0.100 & 0.337 & 0.105 & 0.030 & 0.082 \\
+\midrule
+Domain 2 & YOLOv8n$^\ast$ & 0.718 & 0.011 & 0.298 & 0.164 & 0.097 & 0.039 \\
+Domain 2 & YOLOv11n$^\ast$ & 0.712 & 0.014 & 0.332 & 0.174 & 0.145 & 0.053 \\
+Domain 2 & YOLOv12n$^\ast$ & 0.712 & 0.016 & 0.305 & 0.175 & 0.080 & 0.038 \\
+\bottomrule
+\end{tabular}
+\end{table}

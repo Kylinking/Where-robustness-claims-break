@@ -1,0 +1,26 @@
+% Hand-maintained: image and annotation statistics per domain, measured from the test sets.
+\begin{table}[t]
+\centering
+\small
+\caption{Domains differ in environment and on four measured dimensions. Domain 1 is an
+underwater ROV benchmark; Domain 2 is a turbid-surface benchmark. Target size and counts are
+from the test labels; luminance and RMS contrast from 150 sampled test images per domain. These
+covariates, together with the platform and medium, shape how a fixed operator lands in each
+domain. Clean mAP50 is the seed-0 value.}
+\label{tab:domains}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lcc}
+\toprule
+ & Domain 1 (underwater ROV) & Domain 2 (turbid surface) \\
+\midrule
+Train / val / test images & 3{,}568 / 842 / 635 & 2{,}069 / 468 / 461 \\
+Test boxes & 839 & 2{,}218 \\
+Image resolution (px) & 416$\times$416 & 674--1054 \\
+Median relative box area & 0.0216 (94 px) & 0.0061 (50 px) \\
+Boxes per image (mean) & 1.32 & 4.81 \\
+Luminance (mean$\pm$SD) & 0.325$\pm$0.091 & 0.539$\pm$0.069 \\
+RMS contrast (mean$\pm$SD) & 0.119$\pm$0.037 & 0.187$\pm$0.069 \\
+Clean mAP50 (YOLOv12n) & 0.430 & 0.712 \\
+\bottomrule
+\end{tabular}
+\end{table}

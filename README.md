@@ -1,1 +1,129 @@
-# Where-robustness-claims-break
+# Where robustness claims break
+
+Code, data descriptors, evaluation outputs and manuscript source for the paper *Where robustness
+claims break: a two-domain, box-level evaluation of aquatic debris detectors under controlled
+image degradation*.
+
+The manuscript is in [`paper/main.pdf`](paper/main.pdf) (LaTeX source in [`paper/`](paper/)). The
+study evaluates six detectors on an underwater ROV domain derived from TrashCan and a
+turbid-surface domain from Turbid-floater, under five controlled image-level degradations.
+
+## Quick start: reproduce the tables and figures
+
+The released CSV outputs in `runs/deg/` are sufficient to regenerate every numeric table and
+Figures 1--4 without downloading images or retraining:
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+make reproduce
+```
+
+`make reproduce` runs, in order:
+
+- `make tables`: `paper/analysis/make_tables.py` and `paper/analysis/make_ci.py`;
+- `make figures`: `paper/analysis/make_figures.py` and `paper/analysis/make_fig3.py`;
+- `make check`: `paper/analysis/check_refs.py`.
+
+To rebuild the PDF (optional; needs Tectonic):
+
+```bash
+make paper
+```
+
+## Repository layout
+
+```
+paper/                 manuscript source, tables, figures, analysis scripts, compiled PDF
+runs/deg/              released evaluation CSVs, per-image box counters, F1 outputs, split results
+data/                  labels.zip, split lists, degradation manifests, source metadata
+run_configs/           per-run arguments (model, data, seed, epochs) for every checkpoint
+fse/                   FSE companion patch and toggle script
+prepare_data.py        assemble merged datasets from downloaded source images
+build_degraded.py      build the 15 degraded test sets per domain
+train_baseline_merged.py   unified training recipe
+deg_eval.py            clean and degraded test evaluation (mAP / mPC / RR inputs)
+box_metrics.py         per-image TP/FP/FN counters at a fixed operating point
+bootstrap_ci.py        image-level bootstrap intervals (single and paired)
+f1_threshold.py        F1-optimal threshold analysis
+eval_splits_test.py    test mAP for the four group-wise TrashCan splits
+eval_merged.py         extra evaluation helper (mAP and image-level presence)
+```
+
+## Data
+
+The raw images are not redistributed. They are public:
+
+- **TrashCan** (underwater ROV domain): Hong, Fulton and Sattar (2020), arXiv:2007.08097; data DOI
+  10.13020/g1gx-y834; we use the Roboflow `trashcan` v2 release (7,083 images, 2024-01-30, CC BY
+  4.0), https://universe.roboflow.com/trashcan/trashcan-5aie2/dataset/2.
+- **Turbid-floater** (turbid-surface domain): Zhong et al. (2025), *Scientific Reports* 16:1373,
+  https://doi.org/10.1038/s41598-025-31043-9; data on Zenodo,
+  https://doi.org/10.5281/zenodo.15631053 (CC BY 4.0).
+
+The released labels (`data/labels.zip`), split lists (`data/splits/`) and degradation manifests
+(`data/manifests/`) are derived from these sources. The TrashCan labels keep only debris
+categories, merge them into one class, and discard frames without a debris box (5,045 images);
+Turbid-floater is used as released (2,998 images).
+
+Rebuild the merged datasets from downloaded images:
+
+```bash
+python prepare_data.py --trashcan-raw /path/to/trashcan-export \
+  --turbid-raw /path/to/Turbid-floater
+python build_degraded.py trashcan
+python build_degraded.py turbid
+```
+
+`prepare_data.py` links images into `datasets/merged/{trashcan,turbid}` and builds the three
+alternative TrashCan splits under `datasets/var/`. Use `--copy` to copy images instead of
+symlinking them. `build_degraded.py` writes the 15 degraded test sets per domain plus YAML files
+and a manifest. The exact implementation parameters are in `build_degraded.py`, the manifests,
+and the paper's operator table.
+
+## Training and evaluation
+
+All runs use the same recipe: 640 px input, batch 16, 150 epochs, no early stopping, COCO-pretrained
+weights, one Apple M-series GPU (scripts currently set `device="mps"`; change it for CUDA or CPU),
+and fixed seeds. Example baseline runs:
+
+```bash
+python train_baseline_merged.py --data datasets/merged/trashcan.yaml --model yolov8n.pt --name y8n_s0 --seed 0
+python train_baseline_merged.py --data datasets/merged/turbid.yaml --model yolov8n.pt --name turbid_y8n --seed 0
+python train_baseline_merged.py --data datasets/merged/trashcan.yaml --model rtdetr-l.pt --name rtdetr_l_s0 --epochs 100
+```
+
+The exact model, data, seed and epoch settings for every reported checkpoint are in
+`run_configs/`. Alternative split runs use `datasets/var/trashcan_s{1,2,3}/trashcan_s*.yaml`.
+
+The FSE companion variant needs a small patch to Ultralytics 8.4.215; see [`fse/README.md`](fse/README.md).
+It is reported as a negative result in the paper.
+
+Evaluation helpers:
+
+- `deg_eval.py`: clean and degraded test mAP; writes one CSV row per checkpoint and condition.
+- `box_metrics.py`: per-image TP/FP/FN counts at confidence 0.25 and IoU 0.5.
+- `bootstrap_ci.py`: 95% image-bootstrap intervals, including paired differences.
+- `f1_threshold.py`: F1-optimal clean-test confidence threshold per checkpoint.
+- `eval_splits_test.py`: test mAP for the four group-wise TrashCan splits.
+
+The released `runs/deg/` CSVs are the source of the paper's tables and figures. They are retained
+so that the numbers can be checked without retraining. Hardware and package versions can change
+retrained results slightly; the released files are the exact outputs used in the manuscript.
+
+## Scope and caveats
+
+- `runs/deg/box_metrics_summary.md` and `runs/deg/two_domain_summary.md` are not included: they are
+  internal working notes and are stale in places. The authoritative tables are in `paper/tables/`,
+  generated from `runs/deg/` by the scripts.
+- The FSE patch is the final A2C2f frequency-spatial gate used for this release; the earlier
+  `yolo12n-fse*.yaml` variants from the exploration are not included.
+- The repo is a reproducibility artifact for the manuscript; the paper's limitations (two
+  environments, three matched architectures, synthetic degradations) are stated in the text.
+
+## License
+
+Code in this repository is released under the Apache License 2.0 (`LICENSE`). The source
+datasets and the derived labels/splits remain subject to the CC BY 4.0 licenses of TrashCan and
+Turbid-floater; cite the original sources when using them. The FSE patch applies to Ultralytics
+8.4.215, which is distributed under its own license.

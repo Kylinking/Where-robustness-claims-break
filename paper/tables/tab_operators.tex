@@ -1,0 +1,20 @@
+% Table: degradation operators. Parameters copied from datasets/deg/manifest.json and datasets/deg_turbid/manifest.json.
+\begin{table}[t]
+\centering
+\small
+\caption{Image-level degradation operators. Level $\ell\in\{1,2,3\}$ enters each parameter as written.
+The same parameter set is applied to both domains, so a difference between domains is a
+difference in the images, not in the operator.}
+\label{tab:operators}
+\begin{tabular}{llp{8.2cm}}
+\toprule
+Operator & Target failure mode & Parameters at level $\ell$ \\
+\midrule
+Reflection & specular highlights & alpha-blend $1+\ell$ ellipse highlights, alpha $0.12+0.08\ell$ \\
+Night & low light & gamma $1+0.9\ell$, additive Gaussian noise $\sigma=4\ell$ \\
+Rain/fog & scattering and streaks & fog blend $0.16\ell$, $120\ell$ rain streaks \\
+Turbidity & suspended sediment & tint blend $0.10+0.10\ell$, contrast $1-0.12\ell$ \\
+Small object & distance / resolution loss & downscale to $0.65/0.52/0.40$; 640 px detector input \\
+\bottomrule
+\end{tabular}
+\end{table}

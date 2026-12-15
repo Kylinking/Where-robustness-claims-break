@@ -1,0 +1,47 @@
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Aquatic litter detection.} Many detectors for floating debris are built on YOLO-family
+architectures; a recent comparative study on the surface FloW-Img benchmark also evaluates Faster
+R-CNN and RT-DETR, together with four ensemble strategies~\cite{sumon2026floating}. Reported
+systems differ mainly in dataset construction and in the
+training adaptations used for small targets, which is why benchmarks such as SeaTrashVid matter
+more than individual method papers: the field agrees on what to detect, less on how to test.
+Raisi~\cite{raisi2026array} makes the held-out part explicit: seven open-vocabulary detectors are tuned
+on 29 development videos and tested on 75 videos from source groups not seen in development, with
+a source-group bootstrap for uncertainty. Rankings change on the held-out groups: OWLv2 leads on
+development videos but drops to 0.220 class-agnostic AP, while SAM 3 at 1008 px reaches 0.423. The
+study also reports operational precision, recall and false-alarm rates on field footage. It
+targets open-vocabulary video under real source shift, not controlled image degradation. A
+leakage-audited benchmark similarly releases per-image predictions, split files and bootstrap
+scripts~\cite{aquatax2026}. A recent method paper incorporates water-aware design into a YOLOv13
+detector for floating plastic debris~\cite{liu2026wateraware}; it is complementary to a
+multi-detector protocol evaluation. Our group-wise split and bootstrap follow the held-out line;
+we add a controlled degradation axis and per-condition error rates.
+
+\paragraph{Robustness under image degradation.} The corruption-robustness protocol of
+Hendrycks and Dietterich~\cite{hendrycks2019imagenetc} fixed a vocabulary that the detection
+literature has largely inherited: a set of synthetic operators, several severity levels, and a
+mean performance under corruption. Its central lesson, that architectures which look equivalent
+on clean data can differ by large margins under corruption, applies directly here. Recent
+waterborne evaluations have begun to extend the protocol. Wang et al.~\cite{wang2024cai},
+evaluating detectors for autonomous surface vehicles, apply fifteen ImageNet-C corruption types
+at five levels in a two-stage design: five YOLOv8 scales, three SSD variants and two NanoDet-Plus
+variants on SeaShips, then YOLOv8 on SMD and SSAVE. They repeat training and evaluation five
+times, report averaged relative mAP preservation, and find that corruption susceptibility is
+similar across models and datasets. The degradation-aware study~\cite{degaware2026} sweeps six
+operator families at five levels for maritime object detection (ships and navigation aids),
+mentions a cross-dataset test on WSODD, and reports mAP, mPC and RR for one detector family.
+Neither quantifies how a condition moves the miss/false-alarm split at a fixed operating point;
+the degradation-aware study reports one run, and Wang et al.\ report no spread across their five
+runs. Whether their consistency result extends to task-specific degradations and to different
+environments is one of the questions we test.
+
+\paragraph{Evaluation variance.} Training-seed variance in object detection is large enough to
+reorder small models, and split variance from group-wise partitioning is larger still. Neither is
+usually reported. Where runs are repeated, they are averaged: Wang et al.~\cite{wang2024cai}
+average five training runs, and Raisi's main student comparison averages two
+seeds~\cite{raisi2026array}; neither reports the spread. Variance in benchmark comparisons is itself a
+studied problem~\cite{bouthillier2021accounting}. Our contribution here is not a new estimator
+but a demonstration of scale: the spread across runs and splits is of the same order as the
+effects that robustness tables report, which changes what a robustness table is allowed to claim.

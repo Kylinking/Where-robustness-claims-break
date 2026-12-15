@@ -1,0 +1,17 @@
+domain,checkpoint,clean,mpc,rr
+Domain 1,y8n_s0,0.4226,0.3306,0.7822
+Domain 1,y8n_s1,0.4313,0.3573,0.8284
+Domain 1,y10n_s0,0.4219,0.3077,0.7293
+Domain 1,y10n_seed1,0.4537,0.3539,0.7800
+Domain 1,y11n_s0,0.4274,0.3492,0.8169
+Domain 1,y11n_s1,0.4686,0.3598,0.7678
+Domain 1,y12n_vanilla,0.4302,0.3679,0.8553
+Domain 1,y12n_vanilla_s1,0.4404,0.3607,0.8191
+Domain 1,y12n_vanilla_s2,0.4648,0.3938,0.8473
+Domain 1,tc_s0,0.4449,0.3682,0.8275
+Domain 1,tc_s0_seed1,0.4485,0.3627,0.8087
+Domain 1,tc_s0_seed2,0.4390,0.3642,0.8297
+Domain 1,rtdetr_l_s0,0.4274,0.3525,0.8248
+Domain 2,turbid_y8n,0.7176,0.6524,0.9091
+Domain 2,turbid_y11n,0.7119,0.6316,0.8872
+Domain 2,tb_s0,0.7123,0.6459,0.9068

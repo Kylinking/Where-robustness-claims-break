@@ -4,18 +4,22 @@ Target: **PLOS ONE**, Research Article. Decision date: 2026-12-15.
 
 ## Why PLOS ONE
 
-- No page or figure limit; the paper is a 16-page evaluation with five figures and ten tables.
+- No page or figure limit; the paper is a 13-page main text plus a 2-page S1 Appendix, with five
+  figures and seven main tables.
 - PLOS ONE's criteria explicitly ask for technical soundness, appropriate controls and
   replication, and state that negative and zero results are considered. This paper closes off a
-  ranking claim with a pre-specified protocol, four repeated architectures, paired bootstrap
+  ranking claim with a pre-specified protocol, five replicated architectures, paired bootstrap
   intervals and two environments, rather than proposing a new detector.
 - PLOS ONE uses numbered Vancouver references and the supplied `plos2025.bst`; the manuscript
   already uses numeric citations.
 
 ## Files
 
-- `manuscript.tex`, `manuscript.pdf`: single-file PLOS manuscript with line numbers. Figures are
-  **captions only** in this PDF, as PLOS requires figures to be uploaded separately.
+- `manuscript.tex`, `manuscript.pdf`: single-file PLOS main text with line numbers. Figures are
+  **captions only** in this PDF, as PLOS requires figures to be uploaded separately. The main
+  file contains no appendix; the Supporting Information caption points to S1 Appendix.
+- `S1_Appendix.tex`, `S1_Appendix.pdf`: the four appendices (full matrix, reproducibility,
+  threshold sensitivity, paired CIs) as Supporting Information, with their tables and citations.
 - `figures/Fig1.tif` ... `figures/Fig5.tif`: separate figure files. Order: Fig 1 variance, Fig 2
   condition curves, Fig 3 miss/false-alarm trajectories, Fig 4 cross-domain absolute losses,
   Fig 5 level-3 examples.
@@ -31,11 +35,11 @@ Target: **PLOS ONE**, Research Article. Decision date: 2026-12-15.
 ```bash
 python plos_one/build.py
 cd plos_one && tectonic -X compile manuscript.tex
+cd plos_one && tectonic -X compile S1_Appendix.tex
 ```
 
-From the repository root, the reading version is rebuilt with `make paper`; the submission
-version is rebuilt separately because PLOS forbids embedded figures and `\input` in the
-submission `.tex`.
+The reading version is rebuilt with `make paper`; the submission version is rebuilt separately
+because PLOS forbids embedded figures and `\input` in the submission `.tex`.
 
 ## Submission-system fields
 
@@ -51,10 +55,11 @@ submission `.tex`.
 - Author contributions: sole author; CRediT statement is in the manuscript.
 - Data availability: source datasets public (CC BY 4.0); derived artifacts and code at
   https://github.com/Kylinking/Where-robustness-claims-break.
-- Code availability: same repository; `make reproduce` regenerates tables and Figures 1--5.
+- Code availability: same repository; `make reproduce` regenerates tables and Figures 1--4,
+  Fig. 5, the r summary and the split checks.
 - Figures: five separate TIFFs; do not upload the manuscript PDF with figures embedded.
-- Appendices A--D are kept in the manuscript; move them to Supporting Information if the editor
-  requests it.
+- Appendices A--D are uploaded as `S1_Appendix.pdf`; `manuscript.pdf` contains only the
+  Supporting Information caption, not the appendix body.
 
 ## Open items before pressing submit
 
@@ -63,4 +68,7 @@ submission `.tex`.
 - Confirm whether the target journal's AI-use policy requires a disclosure for writing or code
   assistance; add it in the submission system if so.
 - Suggested/excluded reviewers are not prepared.
+- The PLOS build still prints a `lineno.sty` UTF-8 warning under Tectonic; line numbers render and
+  there is no overfull. Record it as a known build warning unless the production system switches
+  engine.
 - Final read of the PDF preview and a last `make check` after any change.

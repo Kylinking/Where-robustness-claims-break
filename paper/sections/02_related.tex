@@ -39,9 +39,11 @@ environments is one of the questions we test.
 
 \paragraph{Evaluation variance.} Training-seed variance in object detection is large enough to
 reorder small models, and split variance from group-wise partitioning is larger still. Neither is
-usually reported. Where runs are repeated, they are averaged: Wang et al.~\cite{wang2024cai}
-average five training runs, and Raisi's main student comparison averages two
-seeds~\cite{raisi2026array}; neither reports the spread. Variance in benchmark comparisons is itself a
-studied problem~\cite{bouthillier2021accounting}. Our contribution here is not a new estimator
-but a demonstration of scale: the spread across runs and splits is of the same order as the
-effects that robustness tables report, which changes what a robustness table is allowed to claim.
+usually reported. Wang et al.~\cite{wang2024cai} average five training runs, and Raisi's main
+student comparison averages two seeds~\cite{raisi2026array}; neither reports the spread. A 2026
+underwater method study reports three-seed mean $\pm$ SD on an audited group-disjoint holdout
+and a TrashCan cross-dataset test, but for one detector family and without split variance or a
+box-level miss/false-alarm split~\cite{he2026lightweight}. Variance in benchmark comparisons is
+itself a studied problem~\cite{bouthillier2021accounting}. Our contribution here is not a new
+estimator but a demonstration of scale: the spread across runs and splits is of the same order as
+the effects that robustness tables report, which changes what a robustness table is allowed to claim.

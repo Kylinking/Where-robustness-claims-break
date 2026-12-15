@@ -9,12 +9,14 @@ study evaluates six detectors on an underwater ROV domain derived from TrashCan 
 turbid-surface domain from Turbid-floater, under five controlled image-level degradations.
 
 Target journal: PLOS ONE (Research Article). The submission files are in [`paper/plos_one/`](paper/plos_one/):
-single-file manuscript, separate TIFF figures, cover letter, and declarations.
+main-text manuscript, separate S1 Appendix, separate TIFF figures, cover letter, and declarations.
 
 ## Quick start: reproduce the tables and figures
 
 The released CSV outputs in `runs/deg/` are sufficient to regenerate every numeric table and
-Figures 1--5 without downloading images or retraining:
+Figures 1--4 without downloading images or retraining; Fig. 5 is generated from released
+per-example predictions and source images, and the two correlations are recomputed from the
+released matrices:
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
@@ -24,9 +26,10 @@ make reproduce
 
 `make reproduce` runs, in order:
 
-- `make tables`: `paper/analysis/make_tables.py` and `paper/analysis/make_ci.py`;
+- `make splits`: `make_splits.py` validates `data/groups.csv` and rebuilds the 15 split lists;
+- `make tables`: `paper/analysis/make_tables.py`, `make_ci.py` and `make_r.py`;
 - `make figures`: `paper/analysis/make_figures.py`, `make_fig3.py`, `make_fig5.py`;
-- `make check`: `paper/analysis/check_refs.py`.
+- `make check`: `make_splits.py --check` and `paper/analysis/check_refs.py`.
 
 Fig. 5 is drawn from committed per-example predictions and four source images; it does not need
 model weights. To rebuild the reading PDF (optional; needs Tectonic):
@@ -39,13 +42,14 @@ make paper
 
 ```
 paper/                 manuscript source, tables, figures, analysis scripts, compiled PDF
-paper/plos_one/        PLOS ONE submission package (manuscript, TIFFs, cover letter, build scripts)
+paper/plos_one/        PLOS ONE submission package (main text, S1 Appendix, TIFFs, cover letter, build scripts)
 paper/CITATION_AUDIT.md  citation audit record (Crossref/DataCite/arXiv checks, fixes)
 runs/deg/              released evaluation CSVs, per-image box counters, F1 outputs, split results
-data/                  labels.zip, split lists, degradation manifests, source metadata
+data/                  labels.zip, groups.csv, split lists, degradation manifests, source metadata
 run_configs/           per-run arguments (model, data, seed, epochs) for every checkpoint
 fse/                   FSE companion patch and toggle script
 prepare_data.py        assemble merged datasets from downloaded source images
+make_splits.py         validate groups.csv and rebuild the split lists
 build_degraded.py      build the 15 degraded test sets per domain
 train_baseline_merged.py   unified training recipe
 deg_eval.py            clean and degraded test evaluation (mAP / mPC / RR inputs)
@@ -67,10 +71,15 @@ The raw images are not redistributed. They are public:
   https://doi.org/10.1038/s41598-025-31043-9; data on Zenodo,
   https://doi.org/10.5281/zenodo.15631053 (CC BY 4.0).
 
-The released labels (`data/labels.zip`), split lists (`data/splits/`) and degradation manifests
-(`data/manifests/`) are derived from these sources. The TrashCan labels keep only debris
-categories, merge them into one class, and discard frames without a debris box (5,045 images);
-Turbid-floater is used as released (2,998 images).
+The released labels (`data/labels.zip`), group manifest (`data/groups.csv`), split lists
+(`data/splits/`) and degradation manifests (`data/manifests/`) are derived from these sources.
+The TrashCan labels keep only debris categories, merge them into one class, and discard frames
+without a debris box (5,045 images); Turbid-floater is used as released (2,998 images).
+
+Splits are group-wise. Domain 1 has 264 video groups (filename prefix `vid_XXXXXX`); Domain 2
+has 2,029 filename-prefix groups (prefix before `.rf.`, 1 to 5 images each), for 2,293 groups in
+total. No group crosses a split. `data/groups.csv` records the group and split of every image;
+`make_splits.py --check` validates the mapping, and `make_splits.py` rebuilds all split lists.
 
 Rebuild the merged datasets from downloaded images:
 
@@ -121,8 +130,10 @@ retrained results slightly; the released files are the exact outputs used in the
 
 `paper/plos_one/` contains the template-based submission:
 
-- `manuscript.tex` / `manuscript.pdf`: single-file PLOS manuscript with line numbers; figures are
-  captions only, as PLOS requires separate figure files.
+- `manuscript.tex` / `manuscript.pdf`: PLOS main text with line numbers and no appendix; figures
+  are captions only, as PLOS requires separate figure files.
+- `S1_Appendix.tex` / `S1_Appendix.pdf`: appendices A--D as Supporting Information; their
+  caption is in the main text.
 - `figures/Fig1.tif` ... `figures/Fig5.tif`: five separate 300 dpi TIFFs.
 - `cover_letter.pdf`, `cover_letter.docx`.
 - `refs.bib`, `plos2025.bst`, `preamble.tex`, `build.py`, `make_figures.py`, `README.md`.
@@ -135,8 +146,9 @@ Rebuild the submission manuscript from the current sections and tables:
 make plos
 ```
 
-This runs `paper/plos_one/build.py` (flattening sections and tables, stripping embedded figures)
-and compiles `manuscript.tex` with Tectonic. See `paper/plos_one/README.md` for the submission
+This runs `paper/plos_one/build.py` (flattening sections and tables, stripping embedded figures,
+splitting the appendix into S1) and compiles `manuscript.tex` and `S1_Appendix.tex` with
+Tectonic. See `paper/plos_one/README.md` for the submission
 fields and the open items (ORCID, final funding/competing wording, AI-use disclosure, reviewers).
 
 ## Scope and caveats
@@ -150,6 +162,8 @@ fields and the open items (ORCID, final funding/competing wording, AI-use disclo
   environments, three matched architectures, synthetic degradations) are stated in the text.
 - Citation metadata, the TrashCan author correction, the Redmon citation and the AquaTax-4
   attribution fix are recorded in `paper/CITATION_AUDIT.md`.
+- He et al. (2026, `Sustainability` 18(17):8986) is cited as a three-seed, group-disjoint
+  underwater method study and distinguished in Related work and Table 1.
 
 ## License
 

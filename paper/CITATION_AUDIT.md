@@ -1,6 +1,6 @@
 # Citation audit (2026-12-15)
 
-Scope: 19 bibliography entries, 36 `\cite` commands, every citation sentence. Metadata checked
+Scope: 20 bibliography entries, every citation sentence. Metadata checked
 live against Crossref, DataCite, arXiv and the publisher pages; context checked against abstracts
 and, where needed, the article text. No training-memory bibliographies were used.
 
@@ -9,7 +9,7 @@ and, where needed, the article text. No training-memory bibliographies were used
 1. **TrashCan first author corrected.** `refs.bib` had `Hong, Junghoon`; arXiv:2007.08097 and the
    DRUM data record (10.13020/g1gx-y834) give **Jungseok Hong**. Corrected to `Hong, Jungseok`.
 2. **Uncited entry resolved.** `redmon2016yolo` was in the bibliography but never cited. Added at
-   the first mention of the YOLO family in Related work; all 19 entries are now cited.
+   the first mention of the YOLO family in Related work; all 20 entries are now cited.
 3. **AquaTax-4 companion claim removed.** The manuscript, Table 1 and README said the companion
    manuscript was under review at Journal of Hazardous Materials Advances (HAZADV-D-26-02212).
    That claim is not in the public Zenodo record (10.5281/zenodo.23023328), DataCite metadata or
@@ -18,6 +18,11 @@ and, where needed, the article text. No training-memory bibliographies were used
 4. **Intro attribution tightened.** The claim that recent waterborne evaluations add "more
    datasets, many corruption types, and repeated runs" now attributes datasets/corruptions to
    both Wang et al. and the degradation-aware study, and repeated runs only to Wang et al.
+5. **He et al. 2026 added during the review.** A 2026 *Sustainability* method study reports a
+   group-disjoint holdout, three training seeds with mean ± SD, test-time brightness/contrast
+   perturbations and a TrashCan cross-dataset test. Added to Related work and Table 1, and the
+   "where runs are repeated, they are averaged / neither reports the spread" sentence now names
+   Wang and Raisi and then differentiates He et al.
 
 ## Metadata checks
 
@@ -28,6 +33,7 @@ and, where needed, the article text. No training-memory bibliographies were used
 | Zhong et al. 2025 (Sci Rep) | Crossref 10.1038/s41598-025-31043-9; DataCite 10.5281/zenodo.15631053 | title, nine authors, vol. 16, article 1373 match; dataset title `Turbid-floater` |
 | Liu et al. 2026 (ESWA) | Crossref 10.1016/j.eswa.2026.131552 | title, eight authors, vol. 313, 131552 match |
 | Sumon et al. 2026 (NC&A) | Crossref 10.1007/s00521-026-12051-w; abstract | title, ten authors, vol. 38(8), April 2026; YOLO v8--v10, Faster R-CNN, RT-DETR, four ensembles confirmed |
+| He et al. 2026 (Sustainability) | Crossref 10.3390/su18178986; MDPI public page | title, three authors, vol. 18(17), article 8986, 2026-09-02; group-disjoint holdout, three seeds, brightness/contrast test-time perturbations and TrashCan test confirmed on the public page |
 | Hong et al. 2020 (TrashCan) | arXiv:2007.08097; DataCite 10.13020/g1gx-y834 | title and authors (Jungseok Hong, Michael Fulton, Junaed Sattar) match; dataset DOI resolves |
 | Roboflow trashcan v2 | export `data.yaml` and dataset page | version 2, CC BY 4.0, 7,083 images; URL known; page timed out from this network |
 | Banu and Pallavi 2026 (AquaTax-4) | DataCite 10.5281/zenodo.23023328; Zenodo page | title `aquatax4`; creators Shaziya Banu S and Pallavi G.B.; dataset release includes splits, per-image predictions, evaluation and bootstrap scripts |
@@ -62,6 +68,11 @@ and, where needed, the article text. No training-memory bibliographies were used
   single-run report, so Table 1's "single run" and the no-spread statement stand.
 - **Bouthillier et al.:** cited only for the general point that benchmark variance is a studied
   problem, which the paper supports.
+- **He et al.:** the public page confirms a group-disjoint holdout, three seeds (42, 2026, 3407)
+  reported as mean ± SD, test-time brightness/contrast perturbations and a TrashCan external test.
+  It is a single-detector-family method study, not a multi-detector or split-variance benchmark;
+  no numerical values from it are used in this paper. Only its public HTML page was read, not a
+  full PDF.
 
 ## Residual notes
 
@@ -71,3 +82,5 @@ and, where needed, the article text. No training-memory bibliographies were used
   records the online date. This follows the journal's volume assignment.
 - No citation was found to overstate its source in the checked sentences. Judgement calls would
   be listed here rather than silently rewritten.
+- The He et al. evidence is from the public MDPI page (abstract and results text); no number from
+  it is used in the manuscript.

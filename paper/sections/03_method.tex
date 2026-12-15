@@ -11,14 +11,17 @@ only debris annotations, merge the debris categories into one class, and discard
 left with no debris box; 5{,}045 images remain, of which 3{,}568 are used for training, 842 for
 validation and 635 for test. Domain 2 is the Turbid-floater benchmark~\cite{zhong2025turbid},
 with 2{,}069 training, 468 validation and 461 test images of floating debris in turbid, dynamic
-surface water. Both domains are single-class detection problems with axis-aligned boxes. The
-Roboflow release of TrashCan and Turbid-floater are both distributed under CC BY 4.0.
+surface water. Both domains are single-class detection problems with axis-aligned boxes.
+TrashCan (Roboflow v2) and Turbid-floater (Zenodo) are both distributed under CC BY 4.0.
 
-Splits are made by video group, not by frame. The union of both domains is covered by 264 groups;
-a group is assigned whole to train, validation or test, so that near-duplicate frames of one
-clip cannot appear on both sides of the boundary. This is the split used for all main results.
-To measure how much the split itself matters we additionally build three alternative group-wise
-splits of domain 1 with the same procedure and retrain YOLOv12n+FSE on each. Group-wise splitting follows
+Splits are made by source group, not by frame. Domain 1 contains 264 video groups (filename
+prefix \texttt{vid\_XXXXXX}); Domain 2 contains 2{,}029 filename-prefix groups (the prefix before
+\texttt{.rf.}; one to five images each), giving 2{,}293 groups in total. A group is assigned whole
+to train, validation or test, so that near-duplicate frames of one clip or image series cannot
+appear on both sides of the boundary. This is the split used for all main results; no group
+crosses a split, and group identifiers and the group-to-split assignment are released. To measure
+how much the split itself matters we additionally build three alternative group-wise splits of
+Domain 1 with the same procedure and retrain YOLOv12n+FSE on each. Group-wise splitting follows
 recent held-out and leakage-audited benchmark practice in this area~\cite{raisi2026array,aquatax2026}.
 
 Beyond environment and acquisition platform, the two domains differ on four measured dimensions:
@@ -93,7 +96,7 @@ for the other without changing mAP50 much, which is exactly the case we observe.
 Confidence intervals for paired changes in box-level rates come from 2{,}000 bootstrap resamples
 of the test images, drawn once and reused across conditions so that differences between conditions
 are paired on the same images~\cite{efron1993bootstrap}. A paired difference is called significant
-when its 95\% interval excludes zero. Checksums are fixed at 20260729 for the resampling.
+when its 95\% interval excludes zero. The RNG seed is fixed at 20260729 for the resampling.
 Bootstrap intervals for these paired changes are reported in Table~\ref{tab:ci}; for mAP we report
 the seed standard deviation where several runs exist and treat single-run values as point
 estimates.

@@ -17,34 +17,39 @@ not in how well they rank detections.
 Seed noise is not a single number. Three seeds of YOLOv12n give clean mAP50 of 0.430, 0.440 and
 0.465 (mean 0.445, SD 0.015), and three seeds of the gated variant give 0.445, 0.449 and 0.439
 (SD 0.004). Two seeds of YOLOv10n give 0.422 and 0.454 (span 0.032), and two seeds of YOLOv11n
-give 0.427 and 0.469 (span 0.041). The seed standard deviation ranges from 0.004 to 0.021 across
-the architectures we replicated; the two-seed spans of YOLOv10n and YOLOv11n both exceed the 0.021
-window spanned by the six architecture means. Replicating one model to estimate the noise floor
-of a benchmark would have understated it.
+give 0.427 and 0.469 (span 0.041, from unrounded values). The seed standard deviation ranges from
+0.004 to 0.021 across the architectures we replicated; the two-seed spans of YOLOv10n and
+YOLOv11n both exceed the 0.021 window spanned by the six architecture means. A single replicated
+architecture can misstate the seed spread by a factor of five (0.004 versus 0.021); five
+architectures are needed to see the range.
 
-The practical consequence is narrow but sharp. Every pairwise claim involving YOLOv10n or
-YOLOv11n is unsupported by one run. YOLOv12n moves by 0.035 across its three seeds, also wider
-than the between-architecture window, so the ordering of the middle four architectures is not
-resolved by the runs we have.
+The practical consequence is narrow but sharp. Two seeds are not enough to resolve pairwise
+claims involving YOLOv10n or YOLOv11n; their spans exceed the between-architecture window.
+YOLOv12n moves by 0.035 across its three seeds, also wider than the between-architecture window,
+so the ordering of the middle four architectures is not resolved by the runs we have.
 
-Split variance dominates both. Evaluating YOLOv12n+FSE on its own test split for four group-wise
-splits gives 0.373, 0.445, 0.527 and 0.574 (mean 0.480, SD 0.077), twenty times the
-smallest seed SD and four times the largest. The split, not the seed and not the architecture, is
-the largest single source of variance in this benchmark (Fig.~\ref{fig:variance}).
+Split-to-split spread dominates both for the one architecture we could retrain. Evaluating
+YOLOv12n+FSE on its own test split for four group-wise splits gives 0.373, 0.445, 0.527 and
+0.574 (mean 0.480, SD 0.077), twenty times the smallest seed SD and four times the largest. This
+spread includes both training-set and test-set composition and is measured only for
+YOLOv12n+FSE; it is larger than the seed spread of the five replicated architectures, but it is
+not a benchmark-wide variance component (Fig.~\ref{fig:variance}).
 
-\paragraph{The companion module.} With three seeds of each variant, the gating module changes
-clean mAP50 by $-0.001$ (0.444 versus 0.445). At level 3 it lowers rain/fog mAP50 by 0.043 and
-night by 0.023, and raises reflection by 0.011; each difference is within or near the level-3
-seed standard deviations (0.020 to 0.047). The module is therefore reported as a negative result:
+\paragraph{The companion module.} Averaged over the three seeds of each variant, the gating module
+changes clean mAP50 by $-0.001$ (0.444 versus 0.445). At level 3 it lowers rain/fog mAP50 by 0.043
+(0.312 versus 0.355), night by 0.023 (0.153 versus 0.176), and raises reflection by 0.011
+(0.271 versus 0.260); each difference is within or near the level-3 seed standard deviations
+(0.020 to 0.047). Table~\ref{tab:deg} remains the seed-0 view; these module comparisons use the
+three-seed means. The module is therefore reported as a negative result:
 it does not improve clean accuracy or robustness, and the single-seed impression that it helps
 reflection (0.281 versus 0.221) disappears once seeds are replicated.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.62\textwidth]{figures/fig3_variance.pdf}
-\caption{Split variance is about four times the largest seed SD and twenty times the smallest.
-Bars are standard deviations: split (four group-wise splits of YOLOv12n+FSE), seed (two or three
-seeds for the five replicated architectures), and between-architecture (six architecture means).}
+\caption{\textbf{Split-to-split spread is about four times the largest seed SD and twenty times the smallest.}
+Bars are standard deviations: split-to-split (four group-wise splits of YOLOv12n+FSE), seed (two or
+three seeds for the five replicated architectures), and between-architecture (six architecture means).}
 \label{fig:variance}
 \end{figure}
 
@@ -66,7 +71,7 @@ alone; it interacts with the architecture.
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.82\textwidth]{figures/fig1_conditions.pdf}
-\caption{Night removes the most mAP50 for every detector; reflection is the second most damaging operator for the four base YOLO checkpoints. Lines connect the clean baseline (level 0) through levels 1 to 3; one line per seed-0 detector.}
+\caption{\textbf{Night removes the most mAP50 for every detector; reflection is the second most damaging operator for the four base YOLO checkpoints.} Lines connect the clean baseline (level 0) through levels 1 to 3; one line per seed-0 detector, distinguished by both colour and marker or line style.}
 \label{fig:conditions}
 \end{figure}
 
@@ -94,7 +99,7 @@ detector that has become conservative, not confused.
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.62\textwidth]{figures/fig2_prspace.pdf}
-\caption{Reflection moves both the miss and false-alarm rates, while night moves mainly the miss rate. Arrows show the shift from clean (hollow) to each level-3 condition (filled), one colour per seed-0 detector, at a fixed threshold of 0.25.}
+\caption{\textbf{Reflection moves both the miss and false-alarm rates, while night moves mainly the miss rate.} Arrows show the shift from clean (hollow) to each level-3 condition (filled), one seed-0 detector per colour, marker and arrow style, at a fixed threshold of 0.25.}
 \label{fig:prspace}
 \end{figure}
 
@@ -102,9 +107,11 @@ detector that has become conservative, not confused.
 
 Table~\ref{tab:cross} and Fig.~\ref{fig:crossdomain} report the level-3 degradation as an
 absolute drop in mAP50, so the comparison is not inflated by the two domains' different clean
-baselines (about 0.42--0.45 versus 0.71--0.72). Domain 1 contributes five checkpoints and Domain 2
-three; YOLOv8n, YOLOv11n and YOLOv12n have checkpoints in both and form the three matched
-architectures used for paired statements.
+baselines (about 0.42--0.45 versus 0.71--0.72). The cross-domain sample uses the five Domain 1
+checkpoints from the four base YOLO architectures and RT-DETR-l, and the three Domain 2 YOLO
+checkpoints; YOLOv8n, YOLOv11n and YOLOv12n have checkpoints in both and form the three matched
+architectures used for paired statements. The YOLOv12n+FSE companion is excluded here because it
+has no Domain 2 run; it is included in the 16-checkpoint r sample below.
 
 Across all eight checkpoints, night removes 0.25--0.34 mAP50 and is the worst operator in both
 domains. Rain/fog removes 0.07--0.21, turbidity ranges from a 0.02 gain to a 0.15 loss, and
@@ -142,14 +149,15 @@ same absolute loss is divided by a larger number.
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.95\textwidth]{figures/fig4_crossdomain.pdf}
-\caption{Absolute mAP50 drop at level 3 for the three YOLO architectures available in both domains. Reflection shows the largest cross-environment separation; turbidity also separates within these three, but its Domain 1 losses are small and include a gain. All values use seed-0 checkpoints.}
+\caption{\textbf{Reflection separates the domains; turbidity also separates within these three YOLO architectures, while the other operators' ranges overlap.} Bars show absolute mAP50 drop at level 3 (clean minus degraded) for the three YOLO architectures available in both domains; turbidity's Domain 1 losses are small and include a gain. All values use seed-0 checkpoints.}
 \label{fig:crossdomain}
 \end{figure}
 
 Fig.~\ref{fig:examples} gives four level-3 examples from Domain 1, chosen to expose these
 failure modes, not to estimate their rates. In night (a), each model recovers a different
-labelled object and both miss the large low-contrast box; YOLOv12n also emits three boxes on
-lights and edges. In (b), both miss the large low-contrast object; RT-DETR-l recovers the small
+labelled object and both miss the large low-contrast box; YOLOv12n emits three additional boxes,
+two on lights or edges and one on the right-hand object that falls below the IoU threshold. In
+(b), both miss the large low-contrast object; RT-DETR-l recovers the small
 one while YOLOv12n returns no box. Under reflection, YOLOv12n places four of its five boxes on
 glints in (c), whereas RT-DETR-l returns only the single true box; in (d), YOLOv12n misses all
 three targets and RT-DETR-l recovers two. The examples are illustrative, not a random sample.
@@ -157,6 +165,6 @@ three targets and RT-DETR-l recovers two. The examples are illustrative, not a r
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.82\textwidth]{figures/fig5_examples.pdf}
-\caption{Level-3 examples from the Domain 1 test set (TrashCan, CC BY 4.0), evaluated at confidence 0.25. Dashed green: ground-truth boxes; blue: YOLOv12n; orange: RT-DETR-l. (a) Each model recovers one different labelled object and both miss the large low-contrast box; YOLOv12n adds three false positives. (b) Both miss the large low-contrast object; RT-DETR-l recovers the small one while YOLOv12n returns no box. (c) Four of YOLOv12n's five boxes fall on glints; RT-DETR-l returns only the true box. (d) YOLOv12n misses all three targets; RT-DETR-l recovers two. Examples are illustrative, not a random sample.}
+\caption{\textbf{Night and reflection expose different YOLOv12n and RT-DETR-l failure modes.} Level-3 examples from the Domain 1 test set (TrashCan, CC BY 4.0), evaluated at confidence 0.25. Dashed green: ground-truth boxes; blue: YOLOv12n; orange: RT-DETR-l. (a) Each model recovers one different labelled object and both miss the large low-contrast box; YOLOv12n adds three false positives. (b) Both miss the large low-contrast object; RT-DETR-l recovers the small one while YOLOv12n returns no box. (c) Four of YOLOv12n's five boxes fall on glints; RT-DETR-l returns only the true box. (d) YOLOv12n misses all three targets; RT-DETR-l recovers two. Examples are illustrative, not a random sample.}
 \label{fig:examples}
 \end{figure}

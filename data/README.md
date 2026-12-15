@@ -15,7 +15,9 @@ Links: https://arxiv.org/abs/2007.08097, https://doi.org/10.13020/g1gx-y834, htt
 ## What is released
 
 - `labels.zip`: cleaned labels. TrashCan keeps only the `trash_*` categories, merges them into one class, and drops frames left without a debris box (5,045 images). Turbid-floater labels are used as released (2,998 images). Unzip with `prepare_data.py`.
-- `splits/trashcan_*.txt` and `splits/turbid_*.txt`: main split lists (image file names). The raw export splits were re-partitioned by video group; the lists give the exact resulting train/val/test membership.
+- `groups.csv`: one row per image with `domain`, `image`, `group_id`, and the main and alternative split assignments. Domain 1 has 264 video groups (prefix `vid_XXXXXX`); Domain 2 has 2,029 filename-prefix groups (prefix before `.rf.`, 1 to 5 images each); 2,293 groups in total. No group crosses a split.
+- `make_splits.py` at the repository root validates `groups.csv` and rebuilds all 15 split lists; `--check` only validates.
+- `splits/trashcan_*.txt` and `splits/turbid_*.txt`: main split lists (image file names), derived from the group assignments.
 - `splits/trashcan_s1_*.txt`, `splits/trashcan_s2_*.txt`, `splits/trashcan_s3_*.txt`: three alternative group-wise TrashCan splits used for the split-variance estimate.
 - `manifests/deg_manifest.json` and `manifests/deg_turbid_manifest.json`: generation parameters and condition tags for the 15 degraded test sets per domain.
 - `source_metadata/`: the Roboflow export README and license metadata.
@@ -51,8 +53,9 @@ python build_degraded.py turbid
 - `boxes/*.csv`: per-image TP/FP/FN counters at confidence 0.25 and IoU 0.5 for the box-level tables and bootstrap intervals.
 - `boxes_f1/*.csv` and `f1_threshold.csv`: clean-test F1-optimal threshold outputs.
 - `splits_test.csv`: test mAP50 for the four group-wise TrashCan splits.
+- `pearson_checkpoints.csv` and `pearson_summary.csv`: the 16 checkpoints and the clean-mAP50/RR correlations (`make_r.py`).
 
-`make reproduce` regenerates all numeric tables and Figures 1--4 from these files.
+`make reproduce` regenerates the numeric tables and Figures 1--4 from the released CSVs, regenerates Fig. 5 from its per-example predictions and source images, and recomputes the correlations and split checks.
 
 ## Attribution
 

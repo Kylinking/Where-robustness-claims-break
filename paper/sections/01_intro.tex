@@ -23,8 +23,8 @@ operating point into a miss rate and a false-alarm rate changes the conclusions.
 
 To answer these questions, we use two public aquatic-debris benchmarks collected in different
 environments: an underwater ROV domain from TrashCan~\cite{hong2020trashcan,roboflowTrashcan} and a
-turbid-surface domain from Turbid-floater~\cite{zhong2025turbid}. We split both by video group so
-that frames from one clip never straddle the train/test boundary, and train six detectors under a
+turbid-surface domain from Turbid-floater~\cite{zhong2025turbid}. We split both by source group so
+that frames from one clip or image series never straddle the train/test boundary, and train six detectors under a
 single recipe: four base YOLO checkpoints, a YOLOv12n variant with a frequency-spatial enhancement
 (FSE) module, and RT-DETR-l. Five of the six architectures are trained with two or three seeds. We
 then apply five controlled degradation operators at three levels of severity, evaluate every

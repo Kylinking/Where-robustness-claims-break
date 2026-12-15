@@ -5,11 +5,13 @@
 \begin{table}[t]
 \centering
 \small
-\caption{Absolute mAP50 drop at level 3 per domain, $\Delta$mAP50 = clean $-$ degraded (larger is worse).
+\caption{\textbf{Absolute mAP50 drop at level 3 per domain.} $\Delta$mAP50 = clean $-$ degraded (larger is worse).
 Domain 1 is the underwater ROV benchmark; Domain 2 is the turbid-surface benchmark. Rows marked
 $\ast$ have checkpoints in both domains and form the three matched YOLO architectures used for
-paired comparisons. YOLOv10n and RT-DETR-l are single-domain rows in this table; YOLOv12n+FSE
-is not evaluated in Domain 2. All values use the seed-0 checkpoint.}
+paired comparisons. The cross-domain set is the four base YOLO checkpoints and RT-DETR-l;
+YOLOv10n and RT-DETR-l are single-domain rows in this table. The YOLOv12n+FSE companion is not
+evaluated in Domain 2 and is excluded from this table; it is included in the 16-checkpoint r
+sample. All values use the seed-0 checkpoint.}
 \label{tab:cross}
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{llcccccc}

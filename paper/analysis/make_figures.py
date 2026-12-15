@@ -41,6 +41,17 @@ MODELS = [
     ("rtdetr_l_s0", "RT-DETR-l", "#7f7f7f"),
 ]
 
+# Second visual channel for each detector, so the six-line plots also work in
+# grayscale and for colour-vision-deficient readers.
+STYLE = {
+    "y8n_s0": ("o", "-"),
+    "y10n_s0": ("s", "--"),
+    "y11n_s0": ("^", "-."),
+    "y12n_vanilla": ("D", ":"),
+    "tc_s0": ("v", (0, (4, 1, 1, 1))),
+    "rtdetr_l_s0": ("P", (0, (6, 1))),
+}
+
 def load_matrices():
     m = {}
     for fn in glob.glob(str(DEG / "*.csv")):
@@ -66,7 +77,8 @@ def fig1(m):
             ys = [d["clean"]] + [d.get("%s_l%d" % (cond, l)) for l in (1, 2, 3)]
             if any(v is None for v in ys):
                 continue
-            ax.plot(xs, ys, "-o", color=col, ms=3.2, lw=1.2, label=name)
+            mk, ls = STYLE[key]
+            ax.plot(xs, ys, marker=mk, linestyle=ls, color=col, ms=3.2, lw=1.2, label=name)
         ax.set_title(LABEL[cond])
         ax.set_xticks(xs)
         ax.set_xticklabels(["clean", "L1", "L2", "L3"])
@@ -105,16 +117,17 @@ def fig2():
         b = box_stats(key)
         if "clean" not in b:
             continue
+        mk, ls = STYLE[key]
         cx, cy = b["clean"]
-        ax.plot(cx, cy, "o", mfc="white", mec=col, ms=7, mew=1.4, zorder=5)
+        ax.plot(cx, cy, marker=mk, linestyle="none", mfc="white", mec=col, ms=7, mew=1.4, zorder=5)
         for cond in CONDS:
             k = cond + "_l3"
             if k not in b:
                 continue
             x, y = b[k]
             ax.annotate("", xy=(x, y), xytext=(cx, cy),
-                        arrowprops=dict(arrowstyle="->", color=col, lw=0.9, alpha=0.75))
-            ax.plot(x, y, "o", color=col, ms=4.5, zorder=6)
+                        arrowprops=dict(arrowstyle="->", color=col, lw=0.9, alpha=0.75, linestyle=ls))
+            ax.plot(x, y, marker=mk, linestyle="none", color=col, ms=4.5, zorder=6)
     ax.set_xlabel("miss rate  FN/(TP+FN)")
     ax.set_ylabel("false-alarm rate  FP/(TP+FP)")
     ax.grid(alpha=0.25, lw=0.5)
@@ -123,8 +136,8 @@ def fig2():
     note = "hollow = clean, filled = level 3"
     ax.text(0.02, 0.98, note, transform=ax.transAxes, va="top", fontsize=7.5,
             bbox=dict(fc="white", ec="none", alpha=0.8))
-    handles = [plt.Line2D([0], [0], color=col, marker="o", ms=4, lw=1.0, label=name)
-               for _, name, col in MODELS]
+    handles = [plt.Line2D([0], [0], color=col, marker=STYLE[key][0], linestyle=STYLE[key][1], ms=4, lw=1.0, label=name)
+               for key, name, col in MODELS]
     fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.0),
                ncol=3, frameon=False, fontsize=6.5, handlelength=1.2,
                columnspacing=0.8, handletextpad=0.3)

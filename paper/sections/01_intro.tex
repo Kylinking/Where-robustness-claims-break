@@ -5,16 +5,15 @@ Aquatic debris is now monitored with small object detectors running on remotely 
 (ROVs), drones, fixed cameras, and surface vehicles. Because these deployments happen in different
 environments, the literature asks whether a detector is \emph{robust}: robust to low light, to
 specular highlights, to scattering, to turbidity, to small targets. A common answer is a table of mAP50 values, one
-row per condition. Recent waterborne evaluations~\cite{wang2024cai,degaware2026} have begun to
-widen this protocol to more datasets, many corruption types, and repeated runs. Two things that
+row per condition. Recent waterborne evaluations have widened this protocol to more datasets and
+many corruption types~\cite{wang2024cai,degaware2026}, and have begun to repeat runs~\cite{wang2024cai}. Two things that
 such tables still do not report are whether a condition moves a detector toward misses or toward
 false alarms, and how much of the row-to-row difference survives the spread across seeds and splits.
 
-This paper tests three questions on the same experimental substrate: whether a condition ranking
-transfers beyond the dataset on which it was measured, whether one training run represents its
-architecture, and whether a single aggregate metric, mAP50, is enough to characterise what
-degradation does to a detector. We answer all three with the same checkpoints and the same fixed
-test images.
+The study asks whether a condition ranking transfers beyond the dataset on which it was measured.
+It also asks whether one training run represents its architecture, and whether mAP50 is enough to
+characterise what degradation does to a detector. We answer all three with the same checkpoints
+and the same fixed test images.
 
 mAP50 averages over confidence thresholds and over localisation quality. A detector can lose the
 same amount of mAP50 by becoming silent, by becoming noisy, or by both, and downstream users care
@@ -22,7 +21,7 @@ about which. A monitoring system that misses a debris patch and one that fires o
 reflection have the same mAP50 but not the same consequence. Decomposing the error at a fixed
 operating point into a miss rate and a false-alarm rate changes the conclusions.
 
-\paragraph{What we do.} We use two public aquatic-debris benchmarks collected in different
+To answer these questions, we use two public aquatic-debris benchmarks collected in different
 environments: an underwater ROV domain from TrashCan~\cite{hong2020trashcan,roboflowTrashcan} and a
 turbid-surface domain from Turbid-floater~\cite{zhong2025turbid}. We split both by video group so
 that frames from one clip never straddle the train/test boundary, and train six detectors under a
@@ -32,16 +31,16 @@ then apply five controlled degradation operators at three levels of severity, ev
 checkpoint on the same fixed images, and report both mAP50 and a box-level miss/false-alarm
 decomposition with bootstrap intervals and paired tests.
 
-\paragraph{What we find.} Three results organise the paper.
+The results show three ways in which an mAP50 table can mislead.
 
 \begin{enumerate}
-  \item \textbf{Degradation has a direction, and mAP50 hides it.} In the underwater domain, night lowers mAP50 the most and does so mainly by raising the miss rate, from about 0.50 to 0.80--0.89 across the four base YOLO checkpoints, with smaller false-alarm increases. Reflection ranks second among those checkpoints in mAP50 terms but is qualitatively different: it raises the miss rate by 0.13--0.15 and the false-alarm rate by 0.24--0.26 at the same time, on all four, with intervals excluding zero.
-  \item \textbf{Seed variance can exceed the between-model effect.} In the underwater domain, seed noise is architecture-dependent: standard deviations of clean mAP50 span 0.004 to 0.021 across replicated architectures. The two-seed spans of YOLOv10n (0.032) and YOLOv11n (0.041) both exceed the 0.021 window of architecture means.
-  \item \textbf{Reflection is the operator whose absolute cost separates the environments.} Across all eight checkpoints (five underwater, three turbid-surface), the four non-reflection operators have overlapping absolute-loss ranges; reflection is the only one whose ranges separate cleanly. On the three YOLO architectures present in both domains, reflection removes 0.20--0.21 mAP50 underwater versus 0.011--0.016 on the turbid surface, a factor of thirteen to twenty. Night is worst in both domains. The relative-drop view makes the other four look environment-dependent, but much of that is a denominator effect of the different clean baselines.
+  \item Degradation has a direction, and mAP50 hides it. In the underwater domain, night lowers mAP50 the most and does so mainly by raising the miss rate, from about 0.50 to 0.80--0.89 across the four base YOLO checkpoints, with smaller false-alarm increases. Reflection ranks second among those checkpoints in mAP50 terms but is qualitatively different: it raises the miss rate by 0.13--0.15 and the false-alarm rate by 0.24--0.26 at the same time, on all four, with intervals excluding zero.
+  \item Seed variance can exceed the between-model effect. In the underwater domain, seed noise is architecture-dependent: standard deviations of clean mAP50 span 0.004 to 0.021 across replicated architectures. The two-seed spans of YOLOv10n (0.032) and YOLOv11n (0.041) both exceed the 0.021 window of architecture means.
+  \item Reflection is the operator whose absolute cost separates the environments. Across all eight checkpoints (five underwater, three turbid-surface), the four non-reflection operators have overlapping absolute-loss ranges; reflection is the only one whose ranges separate cleanly. On the three YOLO architectures present in both domains, reflection removes 0.20--0.21 mAP50 underwater versus 0.011--0.016 on the turbid surface, a factor of thirteen to twenty. Night is worst in both domains. The relative-drop view makes the other four look environment-dependent, but much of that is a denominator effect of the different clean baselines.
 \end{enumerate}
 
-\paragraph{Why it matters.} A relative robustness ranking computed in one environment is not
-evidence that the same ordering holds elsewhere, and a benchmark that reports only mAP50 cannot
+A relative robustness ranking computed in one environment is not evidence that the same ordering
+holds elsewhere, and a benchmark that reports only mAP50 cannot
 tell an operator that blinds the detector from one that makes it hallucinate. Both gaps are cheap
 to close: our evaluation adds one inference pass per condition over what a standard mAP50 table
 already costs.
@@ -52,6 +51,6 @@ Table~\ref{tab:neighbours} places this work against the closest recent studies. 
 protocol is Wang et al.~\cite{wang2024cai}, who evaluate corruption robustness of autonomous
 surface vehicle (ASV) detectors across 15 corruption types, five severity levels, and five repeated
 runs on three waterborne datasets, reporting averaged relative mAP preservation. Our task is
-aquatic debris, including underwater ROV imagery, rather than vessels and navigation aids; we add
+aquatic debris, including underwater ROV imagery, not vessels and navigation aids; we add
 per-condition miss/false-alarm rates and the spread across seeds and splits. Cells marked n.r.\
 were not reported in the source material we could access.

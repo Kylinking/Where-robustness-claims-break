@@ -7,8 +7,8 @@ Table~\ref{tab:clean} reports the clean test results, with replicated architectu
 over runs. Six architectures (four base YOLO models, one FSE variant and one transformer-based
 detector) land inside a window of 0.021 mAP50, from 0.427 to 0.448. Five of the six detectors have two or
 three training runs; RT-DETR-l is a single run. Precision varies more than mAP50 does, from 0.512
-to 0.574, which already hints that the models differ in where they set their operating point
-rather than in how well they rank detections.
+to 0.574, which already hints that the models differ in where they set their operating point,
+not in how well they rank detections.
 
 \input{tables/tab_clean}
 
@@ -87,7 +87,7 @@ blinds; the two failure modes cancel in the aggregate.
 Turbidity and small-object degradation are directional. Turbidity mainly adds false alarms, with the
 smallest miss-rate increase of the five operators (0.04 to 0.08). Small-object degradation mainly
 adds misses and slightly reduces false alarms on two of the four base YOLO checkpoints, which is the signature of a
-detector that has become conservative rather than confused.
+detector that has become conservative, not confused.
 
 \input{tables/tab_box}
 
@@ -144,4 +144,19 @@ same absolute loss is divided by a larger number.
 \includegraphics[width=0.95\textwidth]{figures/fig4_crossdomain.pdf}
 \caption{Absolute mAP50 drop at level 3 for the three YOLO architectures available in both domains. Reflection shows the largest cross-environment separation; turbidity also separates within these three, but its Domain 1 losses are small and include a gain. All values use seed-0 checkpoints.}
 \label{fig:crossdomain}
+\end{figure}
+
+Fig.~\ref{fig:examples} gives four level-3 examples from Domain 1, chosen to expose these
+failure modes, not to estimate their rates. In night (a), each model recovers a different
+labelled object and both miss the large low-contrast box; YOLOv12n also emits three boxes on
+lights and edges. In (b), both miss the large low-contrast object; RT-DETR-l recovers the small
+one while YOLOv12n returns no box. Under reflection, YOLOv12n places four of its five boxes on
+glints in (c), whereas RT-DETR-l returns only the single true box; in (d), YOLOv12n misses all
+three targets and RT-DETR-l recovers two. The examples are illustrative, not a random sample.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/fig5_examples.pdf}
+\caption{Level-3 examples from the Domain 1 test set (TrashCan, CC BY 4.0), evaluated at confidence 0.25. Dashed green: ground-truth boxes; blue: YOLOv12n; orange: RT-DETR-l. (a) Each model recovers one different labelled object and both miss the large low-contrast box; YOLOv12n adds three false positives. (b) Both miss the large low-contrast object; RT-DETR-l recovers the small one while YOLOv12n returns no box. (c) Four of YOLOv12n's five boxes fall on glints; RT-DETR-l returns only the true box. (d) YOLOv12n misses all three targets; RT-DETR-l recovers two. Examples are illustrative, not a random sample.}
+\label{fig:examples}
 \end{figure}

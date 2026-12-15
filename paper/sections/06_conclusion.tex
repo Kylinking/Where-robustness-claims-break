@@ -4,12 +4,12 @@
 We evaluated six aquatic-debris detectors on two public environments, an underwater ROV domain
 from TrashCan and a turbid-surface domain from Turbid-floater, with five degradation operators at
 three levels and mAP50 plus box-level error at a fixed operating point. Five of the six
-architectures were trained with two or three seeds. Three results should change how robustness is
-reported in this application. Degradation has a direction that mAP50 hides: in the underwater
+architectures were trained with two or three seeds. The results change what a robustness table
+can support. Degradation has a direction that mAP50 hides: in the underwater
 domain, night mainly silences the detector, reflection both silences and confuses it, and the two are
 indistinguishable in the aggregate metric. Seed variance is large enough to exceed the
 between-model window for two base models, so a single-run ordering is not evidence about
-architectures. And the relative severity ordering of operators is not transferable across
+architectures. The relative severity ordering of operators is not transferable across
 environments: across all eight checkpoints the absolute-loss ranges of the four non-reflection
 operators overlap, while reflection separates by a factor of six to twenty, and by thirteen to
 twenty on the three matched architectures, losing far more mAP50 underwater than on the turbid

@@ -4,8 +4,8 @@
 \footnotesize
 \caption{Closest prior work. n.r.\ = not reported in the source we read. ``Repeats'' counts
 independent training runs; ``Box split'' indicates whether miss and false-alarm rates are
-reported separately for each controlled degradation condition. The AquaTax-4 row uses its public
-dataset release; its companion manuscript is under review.}
+reported separately for each controlled degradation condition. The AquaTax-4 row uses only its
+public dataset release.}
 \label{tab:neighbours}
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{>{\raggedright\arraybackslash}p{2.35cm}
@@ -16,7 +16,7 @@ dataset release; its companion manuscript is under review.}
 \toprule
 Study & Domain & Degradation design & Repeats & Box split & Main difference from this work \\
 \midrule
-AquaTax-4~\cite{aquatax2026} & aquatic litter & n.r. & n.r. & n.r. & leakage audit and bootstrap; one benchmark; manuscript under review \\
+AquaTax-4~\cite{aquatax2026} & aquatic litter & n.r. & n.r. & n.r. & leakage audit and bootstrap; one benchmark; no controlled degradation \\
 Degradation-aware~\cite{degaware2026} & maritime objects & 6 ops $\times$ 5 lv. & single run & no & ships and buoys; one detector; WSODD test stated; no variance \\
 Wang et al.~\cite{wang2024cai} & ASV detection & 15 corruptions $\times$ 5 lv. & 5 & no & 3 datasets, 10 model instances; 5 runs averaged, no spread; relative mAP; ASV task \\
 Raisi~\cite{raisi2026array} & floating debris video & none (real scene tags) & student: 2 & no & open-vocabulary; held-out source groups; 7 detectors; operational P/R + FA; no controlled degradation; no seed spread \\

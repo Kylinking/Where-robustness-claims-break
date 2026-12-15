@@ -17,3 +17,8 @@ paper/main.aux
 paper/main.blg
 paper/main.out
 paper/main.log
+paper/plos_one/*.aux
+paper/plos_one/*.log
+paper/plos_one/*.blg
+paper/plos_one/*.out
+paper/plos_one/*.bbl

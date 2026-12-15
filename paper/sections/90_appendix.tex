@@ -1,17 +1,17 @@
-\section{Full degradation matrix}
+\section{Full degradation matrix}\label{app:full}
 
 Table~\ref{tab:full} reports all 15 conditions for every detector.
 
 \input{tables/tab_full}
 
-\section{Reproducibility}
+\section{Reproducibility}\label{app:reproducibility}
 
 The underwater domain is derived from TrashCan~\cite{hong2020trashcan} as distributed by
 Roboflow~\cite{roboflowTrashcan}; the turbid-surface domain is Turbid-floater~\cite{zhong2025turbid}. Both
 source datasets are released under CC BY 4.0. Code, split files, degradation parameters,
 per-image box counters and the evaluation scripts are available at
 \url{https://github.com/Kylinking/Where-robustness-claims-break}. The repository includes a
-one-command target (\texttt{make reproduce}) that regenerates the numeric tables and Figures 1--4
+one-command target (\texttt{make reproduce}) that regenerates the numeric tables and Figures 1--5
 from the released CSV outputs; training and evaluation scripts are included.
 The pipeline is: build group-wise splits, generate degraded test sets from the manifests, train
 with the fixed recipe, evaluate mAP with the reference implementation, and compute box-level counts

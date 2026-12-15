@@ -1,0 +1,863 @@
+% PLOS ONE preamble, adapted from the PLOS LaTeX template (Version 3.8, Apr 2026).
+\documentclass[10pt,letterpaper]{article}
+\usepackage[top=0.85in,left=2.75in,footskip=0.75in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{changepage}
+\usepackage{textcomp,marvosym}
+\usepackage{cite}
+\usepackage{nameref,hyperref}
+\usepackage{xurl}
+\usepackage[right]{lineno}
+\usepackage[table]{xcolor}
+\usepackage{array}
+\usepackage{booktabs}
+\newcolumntype{+}{!{\vrule width 2pt}}
+\newlength\savedwidth
+\newcommand\thickcline[1]{%
+  \noalign{\global\savedwidth\arrayrulewidth\global\arrayrulewidth 2pt}%
+  \cline{#1}%
+  \noalign{\vskip\arrayrulewidth}%
+  \noalign{\global\arrayrulewidth\savedwidth}%
+}
+\newcommand\thickhline{\noalign{\global\savedwidth\arrayrulewidth\global\arrayrulewidth 2pt}%
+\hline
+\noalign{\global\arrayrulewidth\savedwidth}}
+\raggedright
+\setlength{\parindent}{0.5cm}
+\textwidth 5.25in
+\textheight 8.75in
+\usepackage[aboveskip=1pt,labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=off]{caption}
+\renewcommand{\figurename}{Fig}
+\bibliographystyle{plos2025}
+\makeatletter
+\renewcommand{\@biblabel}[1]{\quad#1.}
+\makeatother
+\usepackage{lastpage,fancyhdr,graphicx}
+\usepackage{epstopdf}
+\pagestyle{fancy}
+\fancyhf{}
+\rfoot{\thepage/\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrule}{\hrule height 2pt \vspace{2mm}}
+\fancyheadoffset[L]{2.25in}
+\fancyfootoffset[L]{2.25in}
+\lfoot{\today}
+
+\begin{document}
+\vspace*{0.2in}
+
+\begin{flushleft}
+{\Large
+\textbf{Where robustness claims break: a two-domain, box-level evaluation of aquatic debris detectors under controlled image degradation}
+}
+\newline
+\\
+Wentao Kang\textsuperscript{1*}
+\\
+\bigskip
+\textbf{1} Leshan Vocational and Technical College, Leshan, Sichuan, China
+\\
+\bigskip
+* Corresponding author. E-mail: kylinsmail@gmail.com
+\end{flushleft}
+
+\section*{Abstract}
+
+Robustness of aquatic debris detectors is usually reported as mAP50 under a few conditions. Such
+scores do not show whether degradation moves the operating point toward misses or false alarms,
+or how much of a ranking survives seed and split variation. We evaluate two public benchmarks, an
+underwater ROV debris domain (TrashCan, 5{,}045 images) and a turbid-surface domain
+(Turbid-floater, 2{,}998 images), six detectors trained under one recipe, five image-level
+degradations at three levels, and report mAP50 together with box-level miss and false-alarm rates
+at a fixed threshold.
+
+In the underwater domain, night lowers mAP50 most and raises the miss rate from about 0.50 to
+0.80--0.89 on the four base YOLO checkpoints. Reflection raises the miss rate by 0.13--0.15 and
+the false-alarm rate by 0.24--0.26 at the same time, a combination mAP50 cannot distinguish from
+a condition that only blinds. Seed noise is architecture-dependent: clean mAP50 standard
+deviations span 0.004--0.021 across five replicated architectures, and the two-seed spans of
+YOLOv10n (0.032) and YOLOv11n (0.041) exceed the 0.021 window of architecture means. Across eight
+checkpoints (five underwater, three turbid-surface), the four non-reflection operators have
+overlapping absolute-loss ranges; reflection is the only operator whose absolute costs separate
+cleanly. On the three YOLO architectures present in both domains, reflection removes 0.20--0.21
+mAP50 underwater but 0.011--0.016 in the turbid-surface domain, while night is worst in both. The
+relative-view disagreement is largely a denominator effect of the different clean baselines
+(about 0.43 versus 0.71).
+
+Relative rankings measured in one environment are not external-validity evidence. Splits,
+degradation parameters and evaluation code are released.
+
+\clearpage
+\newgeometry{top=0.85in,left=1in,right=1in,footskip=0.75in}
+\linenumbers
+
+\section*{Introduction}
+\label{sec:intro}
+
+Aquatic debris is now monitored with small object detectors running on remotely operated vehicles
+(ROVs), drones, fixed cameras, and surface vehicles. Because these deployments happen in different
+environments, the literature asks whether a detector is \emph{robust}: robust to low light, to
+specular highlights, to scattering, to turbidity, to small targets. A common answer is a table of mAP50 values, one
+row per condition. Recent waterborne evaluations have widened this protocol to more datasets and
+many corruption types~\cite{wang2024cai,degaware2026}, and have begun to repeat runs~\cite{wang2024cai}. Two things that
+such tables still do not report are whether a condition moves a detector toward misses or toward
+false alarms, and how much of the row-to-row difference survives the spread across seeds and splits.
+
+The study asks whether a condition ranking transfers beyond the dataset on which it was measured.
+It also asks whether one training run represents its architecture, and whether mAP50 is enough to
+characterise what degradation does to a detector. We answer all three with the same checkpoints
+and the same fixed test images.
+
+mAP50 averages over confidence thresholds and over localisation quality. A detector can lose the
+same amount of mAP50 by becoming silent, by becoming noisy, or by both, and downstream users care
+about which. A monitoring system that misses a debris patch and one that fires on a fish or a
+reflection have the same mAP50 but not the same consequence. Decomposing the error at a fixed
+operating point into a miss rate and a false-alarm rate changes the conclusions.
+
+To answer these questions, we use two public aquatic-debris benchmarks collected in different
+environments: an underwater ROV domain from TrashCan~\cite{hong2020trashcan,roboflowTrashcan} and a
+turbid-surface domain from Turbid-floater~\cite{zhong2025turbid}. We split both by video group so
+that frames from one clip never straddle the train/test boundary, and train six detectors under a
+single recipe: four base YOLO checkpoints, a YOLOv12n variant with a frequency-spatial enhancement
+(FSE) module, and RT-DETR-l. Five of the six architectures are trained with two or three seeds. We
+then apply five controlled degradation operators at three levels of severity, evaluate every
+checkpoint on the same fixed images, and report both mAP50 and a box-level miss/false-alarm
+decomposition with bootstrap intervals and paired tests.
+
+The results show three ways in which an mAP50 table can mislead.
+
+\begin{enumerate}
+  \item Degradation has a direction, and mAP50 hides it. In the underwater domain, night lowers mAP50 the most and does so mainly by raising the miss rate, from about 0.50 to 0.80--0.89 across the four base YOLO checkpoints, with smaller false-alarm increases. Reflection ranks second among those checkpoints in mAP50 terms but is qualitatively different: it raises the miss rate by 0.13--0.15 and the false-alarm rate by 0.24--0.26 at the same time, on all four, with intervals excluding zero.
+  \item Seed variance can exceed the between-model effect. In the underwater domain, seed noise is architecture-dependent: standard deviations of clean mAP50 span 0.004 to 0.021 across replicated architectures. The two-seed spans of YOLOv10n (0.032) and YOLOv11n (0.041) both exceed the 0.021 window of architecture means.
+  \item Reflection is the operator whose absolute cost separates the environments. Across all eight checkpoints (five underwater, three turbid-surface), the four non-reflection operators have overlapping absolute-loss ranges; reflection is the only one whose ranges separate cleanly. On the three YOLO architectures present in both domains, reflection removes 0.20--0.21 mAP50 underwater versus 0.011--0.016 on the turbid surface, a factor of thirteen to twenty. Night is worst in both domains. The relative-drop view makes the other four look environment-dependent, but much of that is a denominator effect of the different clean baselines.
+\end{enumerate}
+
+A relative robustness ranking computed in one environment is not evidence that the same ordering
+holds elsewhere, and a benchmark that reports only mAP50 cannot
+tell an operator that blinds the detector from one that makes it hallucinate. Both gaps are cheap
+to close: our evaluation adds one inference pass per condition over what a standard mAP50 table
+already costs.
+
+% Table 1, neighbour comparison. Hand-maintained: every cell must be traceable to a source PDF.
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Closest prior work. n.r.\ = not reported in the source we read. ``Repeats'' counts
+independent training runs; ``Box split'' indicates whether miss and false-alarm rates are
+reported separately for each controlled degradation condition. The AquaTax-4 row uses only its
+public dataset release.}
+\label{tab:neighbours}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.35cm}
+                >{\raggedright\arraybackslash}p{2.0cm}
+                >{\raggedright\arraybackslash}p{2.15cm}
+                c c
+                >{\raggedright\arraybackslash}p{5.5cm}}
+\toprule
+Study & Domain & Degradation design & Repeats & Box split & Main difference from this work \\
+\midrule
+AquaTax-4~\cite{aquatax2026} & aquatic litter & n.r. & n.r. & n.r. & leakage audit and bootstrap; one benchmark; no controlled degradation \\
+Degradation-aware~\cite{degaware2026} & maritime objects & 6 ops $\times$ 5 lv. & single run & no & ships and buoys; one detector; WSODD test stated; no variance \\
+Wang et al.~\cite{wang2024cai} & ASV detection & 15 corruptions $\times$ 5 lv. & 5 & no & 3 datasets, 10 model instances; 5 runs averaged, no spread; relative mAP; ASV task \\
+Raisi~\cite{raisi2026array} & floating debris video & none (real scene tags) & student: 2 & no & open-vocabulary; held-out source groups; 7 detectors; operational P/R + FA; no controlled degradation; no seed spread \\
+\midrule
+This work & underwater ROV + turbid surface & 5 ops $\times$ 3 lv. & 1--3 seeds & yes & two environments, seed variance, per-condition box split \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:neighbours} places this work against the closest recent studies. The closest in
+protocol is Wang et al.~\cite{wang2024cai}, who evaluate corruption robustness of autonomous
+surface vehicle (ASV) detectors across 15 corruption types, five severity levels, and five repeated
+runs on three waterborne datasets, reporting averaged relative mAP preservation. Our task is
+aquatic debris, including underwater ROV imagery, not vessels and navigation aids; we add
+per-condition miss/false-alarm rates and the spread across seeds and splits. Cells marked n.r.\
+were not reported in the source material we could access.
+
+\section*{Related work}
+\label{sec:related}
+
+\paragraph{Aquatic litter detection.} Many detectors for floating debris are built on the YOLO
+family~\cite{redmon2016yolo}; a recent comparative study on the surface FloW-Img benchmark also evaluates Faster
+R-CNN and RT-DETR, together with four ensemble strategies~\cite{sumon2026floating}. Reported
+systems differ mainly in dataset construction and in the
+training adaptations used for small targets, which is why benchmarks such as SeaTrashVid matter
+more than individual method papers: the field agrees on what to detect, less on how to test.
+Raisi~\cite{raisi2026array} makes the held-out part explicit: seven open-vocabulary detectors are tuned
+on 29 development videos and tested on 75 videos from source groups not seen in development, with
+a source-group bootstrap for uncertainty. Rankings change on the held-out groups: OWLv2 leads on
+development videos but drops to 0.220 class-agnostic AP, while SAM 3 at 1008 px reaches 0.423. The
+study also reports operational precision, recall and false-alarm rates on field footage. It
+targets open-vocabulary video under real source shift, not controlled image degradation. A
+leakage-audited benchmark similarly releases per-image predictions, split files and bootstrap
+scripts~\cite{aquatax2026}. A recent method paper incorporates water-aware design into a YOLOv13
+detector for floating plastic debris~\cite{liu2026wateraware}; it is complementary to a
+multi-detector protocol evaluation. Our group-wise split and bootstrap follow the held-out line;
+we add a controlled degradation axis and per-condition error rates.
+
+\paragraph{Robustness under image degradation.} The corruption-robustness protocol of
+Hendrycks and Dietterich~\cite{hendrycks2019imagenetc} fixed a vocabulary that the detection
+literature has largely inherited: a set of synthetic operators, several severity levels, and a
+mean performance under corruption. Its central lesson, that architectures which look equivalent
+on clean data can differ by large margins under corruption, applies directly here. Recent
+waterborne evaluations have begun to extend the protocol. Wang et al.~\cite{wang2024cai},
+evaluating detectors for autonomous surface vehicles, apply fifteen ImageNet-C corruption types
+at five levels in a two-stage design: five YOLOv8 scales, three SSD variants and two NanoDet-Plus
+variants on SeaShips, then YOLOv8 on SMD and SSAVE. They repeat training and evaluation five
+times, report averaged relative mAP preservation, and find that corruption susceptibility is
+similar across models and datasets. The degradation-aware study~\cite{degaware2026} sweeps six
+operator families at five levels for maritime object detection (ships and navigation aids),
+mentions a cross-dataset test on WSODD, and reports mAP, mPC and RR for one detector family.
+Neither quantifies how a condition moves the miss/false-alarm split at a fixed operating point;
+the degradation-aware study reports one run, and Wang et al.\ report no spread across their five
+runs. Whether their consistency result extends to task-specific degradations and to different
+environments is one of the questions we test.
+
+\paragraph{Evaluation variance.} Training-seed variance in object detection is large enough to
+reorder small models, and split variance from group-wise partitioning is larger still. Neither is
+usually reported. Where runs are repeated, they are averaged: Wang et al.~\cite{wang2024cai}
+average five training runs, and Raisi's main student comparison averages two
+seeds~\cite{raisi2026array}; neither reports the spread. Variance in benchmark comparisons is itself a
+studied problem~\cite{bouthillier2021accounting}. Our contribution here is not a new estimator
+but a demonstration of scale: the spread across runs and splits is of the same order as the
+effects that robustness tables report, which changes what a robustness table is allowed to claim.
+
+\section*{Materials and methods}
+\label{sec:method}
+
+\subsection*{Benchmarks and splits}
+
+Domain 1 is an underwater ROV domain derived from TrashCan~\cite{hong2020trashcan}. The original
+TrashCan collection contains 7{,}212 annotated images from Japan Agency for Marine-Earth Science
+and Technology (JAMSTEC) ROV footage across 22 categories~\cite{hong2020trashcan}; we use the
+public Roboflow release (version 2, 7{,}083 images, CC BY 4.0)~\cite{roboflowTrashcan}. We keep
+only debris annotations, merge the debris categories into one class, and discard frames that are
+left with no debris box; 5{,}045 images remain, of which 3{,}568 are used for training, 842 for
+validation and 635 for test. Domain 2 is the Turbid-floater benchmark~\cite{zhong2025turbid},
+with 2{,}069 training, 468 validation and 461 test images of floating debris in turbid, dynamic
+surface water. Both domains are single-class detection problems with axis-aligned boxes. The
+Roboflow release of TrashCan and Turbid-floater are both distributed under CC BY 4.0.
+
+Splits are made by video group, not by frame. The union of both domains is covered by 264 groups;
+a group is assigned whole to train, validation or test, so that near-duplicate frames of one
+clip cannot appear on both sides of the boundary. This is the split used for all main results.
+To measure how much the split itself matters we additionally build three alternative group-wise
+splits of domain 1 with the same procedure and retrain YOLOv12n+FSE on each. Group-wise splitting follows
+recent held-out and leakage-audited benchmark practice in this area~\cite{raisi2026array,aquatax2026}.
+
+Beyond environment and acquisition platform, the two domains differ on four measured dimensions:
+target size, target density, image brightness, and image resolution (Table~\ref{tab:domains}).
+Domain 2 has smaller and more numerous targets, higher brightness and contrast, and about 1.6 to
+2.5 times the resolution. These covariates, together with the medium and the platform, determine how
+a fixed operator lands in each domain, so the cross-environment comparison in
+Section~\ref{sec:results} must be read with them in mind.
+
+% Hand-maintained: image and annotation statistics per domain, measured from the test sets.
+\begin{table}[t]
+\centering
+\small
+\caption{Domains differ in environment and on four measured dimensions. Domain 1 is an
+underwater ROV benchmark; Domain 2 is a turbid-surface benchmark. Target size and counts are
+from the test labels; luminance and RMS contrast from 150 sampled test images per domain. These
+covariates, together with the platform and medium, shape how a fixed operator lands in each
+domain. Clean mAP50 is the seed-0 value.}
+\label{tab:domains}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lcc}
+\toprule
+ & Domain 1 (underwater ROV) & Domain 2 (turbid surface) \\
+\midrule
+Train / val / test images & 3{,}568 / 842 / 635 & 2{,}069 / 468 / 461 \\
+Test boxes & 839 & 2{,}218 \\
+Image resolution (px) & 416$\times$416 & 674--1054 \\
+Median relative box area & 0.0216 (94 px) & 0.0061 (50 px) \\
+Boxes per image (mean) & 1.32 & 4.81 \\
+Luminance (mean$\pm$SD) & 0.325$\pm$0.091 & 0.539$\pm$0.069 \\
+RMS contrast (mean$\pm$SD) & 0.119$\pm$0.037 & 0.187$\pm$0.069 \\
+Clean mAP50 (YOLOv12n) & 0.430 & 0.712 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Degradation operators}
+
+Five image-level operators are applied to the \emph{test} images only, at three severity levels,
+giving 15 conditions. The names denote image-space perturbations, not physical simulations of
+underwater weather or of the water column; the same operator is applied to both domains. Labels
+are untouched; for the downscale operator the detector's 640 px input resamples the image, so
+the object occupies fewer pixels without a change in input resolution.
+Table~\ref{tab:operators} lists the parameters. Operators are deterministic given the image and
+level, and the same generated files are used for every checkpoint, which makes conditions
+comparable across models without re-generation noise.
+
+% Table: degradation operators. Parameters copied from datasets/deg/manifest.json and datasets/deg_turbid/manifest.json.
+\begin{table}[t]
+\centering
+\small
+\caption{Image-level degradation operators. Level $\ell\in\{1,2,3\}$ enters each parameter as written.
+The same parameter set is applied to both domains, so a difference between domains is a
+difference in the images, not in the operator.}
+\label{tab:operators}
+\begin{tabular}{llp{8.2cm}}
+\toprule
+Operator & Target failure mode & Parameters at level $\ell$ \\
+\midrule
+Reflection & specular highlights & alpha-blend $1+\ell$ ellipse highlights, alpha $0.12+0.08\ell$ \\
+Night & low light & gamma $1+0.9\ell$, additive Gaussian noise $\sigma=4\ell$ \\
+Rain/fog & scattering and streaks & fog blend $0.16\ell$, $120\ell$ rain streaks \\
+Turbidity & suspended sediment & tint blend $0.10+0.10\ell$, contrast $1-0.12\ell$ \\
+Small object & distance / resolution loss & downscale to $0.65/0.52/0.40$; 640 px detector input \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Detectors and training}
+
+We train YOLOv8n~\cite{jocher2023yolov8}, YOLOv10n~\cite{wang2024yolov10},
+YOLOv11n~\cite{ultralytics2024yolo11}, YOLOv12n~\cite{tian2025yolov12}, and
+RT-DETR-l~\cite{zhao2024rtdetr} from COCO-pretrained weights under one recipe: 640\,px input, batch 16,
+150 epochs, no early stopping, default augmentation. RT-DETR uses 100 epochs, the value its
+reference implementation recommends. All runs use a single Apple M-series GPU. Each run has a
+fixed seed; the degradation, box-level and cross-environment tables use the seed-0 checkpoint for
+replicated architectures, while Section~\ref{sec:results} reports the spread across seeds.
+
+One additional checkpoint augments YOLOv12n with a frequency-spatial enhancement (FSE) module in
+the feature pyramid; we denote it YOLOv12n+FSE. It is a companion variant rather than one of the
+four base YOLO checkpoints, and is replicated three times. The four base YOLO checkpoints are
+YOLOv8n, YOLOv10n, YOLOv11n and YOLOv12n. The panel spans four YOLO generations, a gated variant
+and one transformer detector; it is a slice of current practice, not an exhaustive survey.
+
+\subsection*{Detection metrics}
+
+Standard COCO metrics are computed with the reference implementation~\cite{lin2014coco}: mAP50 and
+mAP50-95 at the default confidence sweep. For summary we use mean performance under corruption
+(mPC), the unweighted mean of mAP50 over all 15 degraded conditions, and relative robustness
+RR\,=\,mPC\,/\,mAP50$_{\text{clean}}$, following the corruption-robustness
+convention~\cite{hendrycks2019imagenetc}.
+
+Because the two domains have very different clean baselines, a relative drop confounds the
+degradation with the baseline. We therefore report each degradation two ways: the absolute drop
+$\Delta$mAP50 = mAP50$_{\text{clean}} - $ mAP50$_{\text{degraded}}$, which is comparable across
+domains, and the relative drop $\Delta$mAP50 $/$ mAP50$_{\text{clean}}$, which is the conventional
+but baseline-dependent form. The cross-environment analysis treats the absolute drop as primary and
+quotes the relative drop only where the magnitude differs (Section~\ref{sec:results}).
+
+\subsection*{Box-level decomposition}
+
+mAP50 aggregates over thresholds and localisation; to see the failure mode we fix an operating
+point and count boxes. At confidence 0.25 and IoU 0.5 we match predictions to ground truth greedily
+and report the two rates in Equation~\ref{eq:boxrates}:
+\begin{equation}
+  \text{miss rate} = \frac{\mathrm{FN}}{\mathrm{TP}+\mathrm{FN}}, \qquad
+  \text{false-alarm rate} = \frac{\mathrm{FP}}{\mathrm{TP}+\mathrm{FP}} .
+  \label{eq:boxrates}
+\end{equation}
+In Equation~\ref{eq:boxrates}, the first quantity is the fraction of real debris the system does
+not report; the second is the fraction of reported boxes that are wrong. A detector can trade one
+for the other without changing mAP50 much, which is exactly the case we observe.
+
+\subsection*{Statistics}
+
+Confidence intervals for paired changes in box-level rates come from 2{,}000 bootstrap resamples
+of the test images, drawn once and reused across conditions so that differences between conditions
+are paired on the same images~\cite{efron1993bootstrap}. A paired difference is called significant
+when its 95\% interval excludes zero. Checksums are fixed at 20260729 for the resampling.
+Bootstrap intervals for these paired changes are reported in Table~\ref{tab:ci}; for mAP we report
+the seed standard deviation where several runs exist and treat single-run values as point
+estimates.
+
+\section*{Results}
+\label{sec:results}
+
+\subsection*{Clean baselines}
+
+Table~\ref{tab:clean} reports the clean test results, with replicated architectures averaged
+over runs. Six architectures (four base YOLO models, one FSE variant and one transformer-based
+detector) land inside a window of 0.021 mAP50, from 0.427 to 0.448. Five of the six detectors have two or
+three training runs; RT-DETR-l is a single run. Precision varies more than mAP50 does, from 0.512
+to 0.574, which already hints that the models differ in where they set their operating point,
+not in how well they rank detections.
+
+% auto-generated by paper/analysis/make_tables.py
+\begin{table}[t]
+\centering
+\caption{Clean test results on the underwater ROV domain (TrashCan, single split).
+Replicated architectures show mean $\pm$ population SD over runs; single-run detectors
+are point estimates below the rule. All detectors use the same recipe: 640 px, batch 16,
+pretrained COCO weights, early stopping off. The degradation, box-level and cross-environment
+tables use the seed-0 checkpoint for replicated architectures.}
+\label{tab:clean}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lcccccc}
+\toprule
+Model & Epochs & Runs & mAP50 & mAP50-95 & P & R \\
+\midrule
+YOLOv8n & 150 & 2 & 0.427 $\pm$ 0.004 & 0.246 & 0.515 & 0.467 \\
+YOLOv10n & 150 & 2 & 0.438 $\pm$ 0.016 & 0.242 & 0.512 & 0.521 \\
+YOLOv11n & 150 & 2 & 0.448 $\pm$ 0.021 & 0.248 & 0.566 & 0.470 \\
+YOLOv12n & 150 & 3 & 0.445 $\pm$ 0.015 & 0.251 & 0.564 & 0.482 \\
+YOLOv12n+FSE & 150 & 3 & 0.444 $\pm$ 0.004 & 0.252 & 0.574 & 0.469 \\
+\midrule
+RT-DETR-l & 100 & 1 & 0.427 & 0.238 & 0.568 & 0.487 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{How much of the ranking is variance}
+
+Seed noise is not a single number. Three seeds of YOLOv12n give clean mAP50 of 0.430, 0.440 and
+0.465 (mean 0.445, SD 0.015), and three seeds of the gated variant give 0.445, 0.449 and 0.439
+(SD 0.004). Two seeds of YOLOv10n give 0.422 and 0.454 (span 0.032), and two seeds of YOLOv11n
+give 0.427 and 0.469 (span 0.041). The seed standard deviation ranges from 0.004 to 0.021 across
+the architectures we replicated; the two-seed spans of YOLOv10n and YOLOv11n both exceed the 0.021
+window spanned by the six architecture means. Replicating one model to estimate the noise floor
+of a benchmark would have understated it.
+
+The practical consequence is narrow but sharp. Every pairwise claim involving YOLOv10n or
+YOLOv11n is unsupported by one run. YOLOv12n moves by 0.035 across its three seeds, also wider
+than the between-architecture window, so the ordering of the middle four architectures is not
+resolved by the runs we have.
+
+Split variance dominates both. Evaluating YOLOv12n+FSE on its own test split for four group-wise
+splits gives 0.373, 0.445, 0.527 and 0.574 (mean 0.480, SD 0.077), twenty times the
+smallest seed SD and four times the largest. The split, not the seed and not the architecture, is
+the largest single source of variance in this benchmark (Fig.~\ref{fig:variance}).
+
+\paragraph{The companion module.} With three seeds of each variant, the gating module changes
+clean mAP50 by $-0.001$ (0.444 versus 0.445). At level 3 it lowers rain/fog mAP50 by 0.043 and
+night by 0.023, and raises reflection by 0.011; each difference is within or near the level-3
+seed standard deviations (0.020 to 0.047). The module is therefore reported as a negative result:
+it does not improve clean accuracy or robustness, and the single-seed impression that it helps
+reflection (0.281 versus 0.221) disappears once seeds are replicated.
+
+\begin{figure}[t]
+\centering
+\caption{Split variance is about four times the largest seed SD and twenty times the smallest.
+Bars are standard deviations: split (four group-wise splits of YOLOv12n+FSE), seed (two or three
+seeds for the five replicated architectures), and between-architecture (six architecture means).}
+\label{fig:variance}
+\end{figure}
+
+\subsection*{Degradation degrades, but not uniformly}
+
+Table~\ref{tab:deg} and Fig.~\ref{fig:conditions} summarise the damage of each operator.
+At the harshest level, night is the most damaging operator for every detector:
+mAP50 falls to 0.09--0.18, a relative loss of 59 to 79 percent. Reflection removes 23 to 53 percent,
+rain/fog 16 to 50 percent, turbidity between a 22 percent loss and a 5 percent gain, and small-object
+degradation 10 to 26 percent.
+
+The ordering is stable across architectures with one instructive exception: RT-DETR-l loses only
+23 percent to reflection, less than half of what any of the four base YOLO checkpoints loses, while losing 79 percent
+to night, more than any of them. Condition severity is therefore not a property of the condition
+alone; it interacts with the architecture.
+
+% auto-generated
+\begin{table}[t]
+\centering
+\small
+\caption{mAP50 under the harshest degradation level (level 3) of each operator, with mean performance
+under corruption (mPC, average over all 15 conditions) and relative robustness RR = mPC / clean.
+Higher is better for every column. All values use the seed-0 checkpoint.}
+\label{tab:deg}
+\setlength{\tabcolsep}{5.5pt}
+\begin{tabular}{lcccccccc}
+\toprule
+Model & Clean & Reflection & Night & Rain/fog & Turbidity & Small obj. & mPC & RR \\
+\midrule
+YOLOv8n & 0.423 & 0.211 & 0.126 & 0.266 & 0.394 & 0.367 & 0.331 & 0.782 \\
+YOLOv10n & 0.422 & 0.199 & 0.133 & 0.209 & 0.328 & 0.314 & 0.308 & 0.729 \\
+YOLOv11n & 0.427 & 0.225 & 0.133 & 0.312 & 0.450 & 0.374 & 0.349 & 0.817 \\
+YOLOv12n & 0.430 & 0.221 & 0.177 & 0.361 & 0.404 & 0.385 & 0.368 & 0.855 \\
+YOLOv12n+FSE & 0.445 & 0.281 & 0.174 & 0.271 & 0.389 & 0.401 & 0.368 & 0.828 \\
+RT-DETR-l & 0.427 & 0.327 & 0.091 & 0.322 & 0.398 & 0.345 & 0.353 & 0.825 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\caption{Night removes the most mAP50 for every detector; reflection is the second most damaging operator for the four base YOLO checkpoints. Lines connect the clean baseline (level 0) through levels 1 to 3; one line per seed-0 detector.}
+\label{fig:conditions}
+\end{figure}
+
+\subsection*{Where the error goes}
+
+Table~\ref{tab:box} and Fig.~\ref{fig:prspace} are the core of the paper. At a fixed threshold of
+0.25, night lowers mAP50 mainly by pushing the system toward misses: the miss rate rises from about
+0.50 to 0.80--0.89 on the four base YOLO checkpoints, with paired bootstrap intervals far from zero
+(Table~\ref{tab:ci}). False-alarm rates also rise for three of the four base checkpoints, but by
+less than under reflection.
+
+Reflection is different in kind. It raises the miss rate by 0.13 to 0.15 and the false-alarm rate by
+0.24 to 0.26 simultaneously, on all four base YOLO checkpoints, both intervals excluding zero
+(Table~\ref{tab:ci}). The detector
+becomes both blinder and noisier. No mAP50 column distinguishes this from a condition that only
+blinds; the two failure modes cancel in the aggregate.
+
+Turbidity and small-object degradation are directional. Turbidity mainly adds false alarms, with the
+smallest miss-rate increase of the five operators (0.04 to 0.08). Small-object degradation mainly
+adds misses and slightly reduces false alarms on two of the four base YOLO checkpoints, which is the signature of a
+detector that has become conservative, not confused.
+
+% auto-generated
+\begin{table*}[t]
+\centering
+\small
+\caption{Box-level operating-point behaviour at a fixed confidence threshold 0.25 and IoU 0.5.
+Each cell is miss rate / false-alarm rate, where miss = FN/(TP+FN) and false alarm = FP/(TP+FP).
+Reporting both separates failure modes that mAP50 conflates. The four base YOLO checkpoints are
+YOLOv8n, YOLOv10n, YOLOv11n and YOLOv12n; YOLOv12n+FSE is the companion variant. All values use
+the seed-0 checkpoint.}
+\label{tab:box}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lcccccc}
+\toprule
+Model & Clean & Reflection & Night & Rain/fog & Turbidity & Small obj. \\
+\midrule
+YOLOv8n & 0.53 / 0.51 & 0.66 / 0.75 & 0.83 / 0.69 & 0.72 / 0.55 & 0.57 / 0.56 & 0.63 / 0.45 \\
+YOLOv10n & 0.51 / 0.50 & 0.64 / 0.74 & 0.89 / 0.52 & 0.79 / 0.62 & 0.59 / 0.58 & 0.69 / 0.51 \\
+YOLOv11n & 0.51 / 0.48 & 0.66 / 0.75 & 0.87 / 0.65 & 0.68 / 0.48 & 0.54 / 0.49 & 0.60 / 0.46 \\
+YOLOv12n & 0.50 / 0.44 & 0.65 / 0.70 & 0.80 / 0.63 & 0.62 / 0.48 & 0.56 / 0.46 & 0.63 / 0.37 \\
+YOLOv12n+FSE & 0.51 / 0.44 & 0.63 / 0.63 & 0.84 / 0.59 & 0.78 / 0.44 & 0.61 / 0.50 & 0.64 / 0.40 \\
+RT-DETR-l & 0.42 / 0.60 & 0.52 / 0.68 & 0.83 / 0.79 & 0.59 / 0.66 & 0.48 / 0.64 & 0.54 / 0.57 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\caption{Reflection moves both the miss and false-alarm rates, while night moves mainly the miss rate. Arrows show the shift from clean (hollow) to each level-3 condition (filled), one colour per seed-0 detector, at a fixed threshold of 0.25.}
+\label{fig:prspace}
+\end{figure}
+
+\subsection*{Absolute losses overlap except for reflection}
+
+Table~\ref{tab:cross} and Fig.~\ref{fig:crossdomain} report the level-3 degradation as an
+absolute drop in mAP50, so the comparison is not inflated by the two domains' different clean
+baselines (about 0.42--0.45 versus 0.71--0.72). Domain 1 contributes five checkpoints and Domain 2
+three; YOLOv8n, YOLOv11n and YOLOv12n have checkpoints in both and form the three matched
+architectures used for paired statements.
+
+Across all eight checkpoints, night removes 0.25--0.34 mAP50 and is the worst operator in both
+domains. Rain/fog removes 0.07--0.21, turbidity ranges from a 0.02 gain to a 0.15 loss, and
+small-object degradation removes 0.04--0.11. These four operators have overlapping absolute-loss
+ranges across the two domains: night 0.25--0.34 in Domain 1 and 0.30--0.33 in Domain 2; rain/fog
+0.07--0.21 and 0.16--0.18; turbidity $-$0.02--0.09 and 0.08--0.15; small object 0.05--0.11 and
+0.04--0.05. The mean differences are smaller than reflection's and are not uniform in sign: for
+example, YOLOv11n is slightly better under turbidity in Domain 1 but 0.15 worse in Domain 2.
+Overlapping ranges therefore do not mean that degradation severity transfers unchanged.
+
+Across all eight checkpoints, reflection is the exception: its absolute loss is 0.10--0.22 in
+Domain 1 and 0.011--0.016 in Domain 2, while the other four operators' ranges all overlap. On the
+three matched YOLO architectures the contrast is 0.20--0.21 versus 0.011--0.016, a factor of
+thirteen to twenty; within these three, turbidity also separates (Domain 1 losses $-$0.02--0.03,
+Domain 2 0.08--0.15), so the all-eight claim is about range overlap rather than the absence of a
+turbidity effect. Box-level counts are available for YOLOv8n and YOLOv11n in both domains: in Domain 1
+reflection raises both the miss and the false-alarm rate; in Domain 2 it raises the miss rate by
+0.01--0.03 while the false-alarm rate is unchanged ($-$0.01 to 0.00). Reflection changes the
+failure mode, not only the score.
+
+In Domain 1 the scene is darker and has lower contrast (Table~\ref{tab:domains}), so a bright
+ellipse blended over a target changes the local edge more than the same ellipse does in the
+bright, high-contrast Domain 2. The domains also differ in platform, target scale and target
+density, so we treat this as an environment-level interaction, not as an effect of water clarity
+alone.
+
+Night is the only operator that is worst in both domains in absolute terms (0.25--0.34), across
+all eight checkpoints, which makes it the one ranking we state without an environment qualifier.
+The relative-drop view tells a different story: night appears to cost 59--79\% in Domain 1 but
+only 42--47\% in Domain 2, but that is a denominator effect of the higher clean baseline; the
+same absolute loss is divided by a larger number.
+
+% Hand-maintained table: absolute mAP50 drop at level 3, per domain.
+% Values = clean mAP50 minus degraded (level 3) mAP50, computed from runs/deg/*.csv.
+% Positive = worse. Negative = gain (YOLOv11n gains slightly under turbidity in domain 1).
+% Domain 1 rows: YOLOv8n, YOLOv10n, YOLOv11n, YOLOv12n, RT-DETR-l. Domain 2 rows: YOLOv8n, YOLOv11n, YOLOv12n.
+\begin{table}[t]
+\centering
+\small
+\caption{Absolute mAP50 drop at level 3 per domain, $\Delta$mAP50 = clean $-$ degraded (larger is worse).
+Domain 1 is the underwater ROV benchmark; Domain 2 is the turbid-surface benchmark. Rows marked
+$\ast$ have checkpoints in both domains and form the three matched YOLO architectures used for
+paired comparisons. YOLOv10n and RT-DETR-l are single-domain rows in this table; YOLOv12n+FSE
+is not evaluated in Domain 2. All values use the seed-0 checkpoint.}
+\label{tab:cross}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llcccccc}
+\toprule
+Domain & Model & Clean & Reflection & Night & Rain/fog & Turbidity & Small obj. \\
+\midrule
+Domain 1 & YOLOv8n$^\ast$ & 0.423 & 0.211 & 0.297 & 0.157 & 0.028 & 0.055 \\
+Domain 1 & YOLOv10n & 0.422 & 0.223 & 0.289 & 0.213 & 0.094 & 0.108 \\
+Domain 1 & YOLOv11n$^\ast$ & 0.427 & 0.202 & 0.295 & 0.115 & $-$0.022 & 0.053 \\
+Domain 1 & YOLOv12n$^\ast$ & 0.430 & 0.209 & 0.253 & 0.069 & 0.026 & 0.046 \\
+Domain 1 & RT-DETR-l & 0.427 & 0.100 & 0.337 & 0.105 & 0.030 & 0.082 \\
+\midrule
+Domain 2 & YOLOv8n$^\ast$ & 0.718 & 0.011 & 0.298 & 0.164 & 0.097 & 0.039 \\
+Domain 2 & YOLOv11n$^\ast$ & 0.712 & 0.014 & 0.332 & 0.174 & 0.145 & 0.053 \\
+Domain 2 & YOLOv12n$^\ast$ & 0.712 & 0.016 & 0.305 & 0.175 & 0.080 & 0.038 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\caption{Absolute mAP50 drop at level 3 for the three YOLO architectures available in both domains. Reflection shows the largest cross-environment separation; turbidity also separates within these three, but its Domain 1 losses are small and include a gain. All values use seed-0 checkpoints.}
+\label{fig:crossdomain}
+\end{figure}
+
+Fig.~\ref{fig:examples} gives four level-3 examples from Domain 1, chosen to expose these
+failure modes, not to estimate their rates. In night (a), each model recovers a different
+labelled object and both miss the large low-contrast box; YOLOv12n also emits three boxes on
+lights and edges. In (b), both miss the large low-contrast object; RT-DETR-l recovers the small
+one while YOLOv12n returns no box. Under reflection, YOLOv12n places four of its five boxes on
+glints in (c), whereas RT-DETR-l returns only the single true box; in (d), YOLOv12n misses all
+three targets and RT-DETR-l recovers two. The examples are illustrative, not a random sample.
+
+\begin{figure}[!htbp]
+\centering
+\caption{Level-3 examples from the Domain 1 test set (TrashCan, CC BY 4.0), evaluated at confidence 0.25. Dashed green: ground-truth boxes; blue: YOLOv12n; orange: RT-DETR-l. (a) Each model recovers one different labelled object and both miss the large low-contrast box; YOLOv12n adds three false positives. (b) Both miss the large low-contrast object; RT-DETR-l recovers the small one while YOLOv12n returns no box. (c) Four of YOLOv12n's five boxes fall on glints; RT-DETR-l returns only the true box. (d) YOLOv12n misses all three targets; RT-DETR-l recovers two. Examples are illustrative, not a random sample.}
+\label{fig:examples}
+\end{figure}
+
+\section*{Discussion}
+\label{sec:discussion}
+
+A synthetic operator has no intrinsic severity; its effect depends on what it removes relative to
+what the detector needs. Domain 1 is
+an underwater ROV domain whose images are darker and lower-contrast (luminance 0.325 versus 0.539,
+RMS contrast 0.119 versus 0.187; Table~\ref{tab:domains}), so a bright ellipse blended over a
+target changes the local edge more than the same ellipse in Domain 2, which is brighter and
+higher-contrast. The remaining operators are global contrast- or scale-reducing perturbations;
+their absolute-loss ranges overlap across domains, although their central tendencies and signs can
+differ. Turbidity is the clearest example: it is a small gain for YOLOv11n underwater and a 0.15
+loss on the turbid surface. Because the domains also differ in platform, target size and target
+density, we read the reflection result as an environment-level interaction, not as an effect of
+water clarity alone.
+
+Wang et al.~\cite{wang2024cai} report that corruption susceptibility is similar across their
+models and datasets, whereas the
+relative operator rankings in our two environments differ. The two statements concern different
+conditions. Their comparison uses fifteen generic ImageNet-C corruptions, three maritime datasets
+and a relative mAP preservation rate; ours uses five task-specific operators, an underwater ROV
+environment and a turbid-surface environment, and reports absolute and relative changes
+separately. In absolute terms, the ranges of the four non-reflection operators overlap across
+environments, while reflection separates by a factor of six to twenty (thirteen to twenty on the
+three matched architectures); its cost tracks local
+luminance, contrast and target scale. The relative differences of the remaining four are mostly a
+baseline effect. Our result therefore does not show that robustness rankings are unreliable in
+general. It identifies one operator whose absolute loss separates the two environments and shows
+that the others' relative losses largely follow the clean baseline. Raisi~\cite{raisi2026array}
+reports a related pattern under a different shift: detector rankings measured on development
+videos change on held-out source groups. The perturbation there is new video sources, not a
+controlled operator, but it supports the same caution about treating a single-set ranking as
+external validity evidence.
+
+Our variance checks point to three things a robustness table should carry. It should state the
+number of seeds and a seed-variance estimate for at least the model the conclusions centre on;
+without that, a 0.03 gap is unreadable. It should report a box-level decomposition at a declared
+operating point, because mAP50 cannot distinguish an operator that silences the detector from one
+that makes it hallucinate, and the difference determines whether a deployment needs a more
+sensitive threshold or a stricter one. It should also name the environment in which the ordering
+was measured, as a condition of validity rather than a setup detail.
+
+Across the 16 checkpoints for which clean and 15-condition mAP50 are available (13 in the
+underwater domain and 3 in the
+turbid-surface domain), clean mAP50 and RR are strongly correlated (Pearson $r = 0.76$, $n=16$):
+checkpoints with higher clean accuracy also have higher RR. This is largely a between-domain
+pattern. The turbid-surface domain has both a higher clean baseline (0.71--0.72 versus 0.42--0.47)
+and higher RR (0.89--0.91 versus 0.73--0.86), while within the underwater domain the relation is
+weak ($r = 0.07$, $n=13$). We therefore treat RR as a descriptive ratio, not a separate robustness
+axis, and compare environments in absolute mAP50.
+
+Every additional metric on a fixed set of runs comes from the same inference pass: the box-level
+counts are obtained while mAP is computed, and the
+cross-environment comparison requires a second dataset and its checkpoints. The expensive parts
+are seeds and splits, not metrics. A paper can therefore afford the decomposition long before it
+can afford replication, which is a useful ordering for a field with limited compute.
+
+The degradations are synthetic and their parameters were chosen by us; a real camera at night
+differs from a gamma-and-noise simulation in ways we do not measure. The
+benchmarks are single-class, and the turbid-surface domain has only three checkpoints, so the
+cross-environment comparison rests on three architectures, not six, and box-level counts
+are available for only two of them. The fixed confidence threshold of
+0.25 is not equally calibrated across architectures: RT-DETR emits more boxes than a YOLO head
+at the same threshold, which inflates its false-alarm rate relative to the others.
+Table~\ref{tab:f1} recomputes the clean operating point at each model's F1-optimal threshold:
+RT-DETR's false-alarm rate falls from 0.602 to 0.417, while its miss rate rises from 0.422 to
+0.518, so its apparent advantage on misses does not survive recalibration either. The two domains
+also differ in medium, platform, target type and distribution, so the comparison is
+cross-environment and does not isolate a water-clarity effect. Finally, two environments are a
+sample of two; the claim we defend is that rankings can fail to transfer, not that they always
+fail to.
+
+\section*{Conclusion}
+\label{sec:conclusion}
+
+We evaluated six aquatic-debris detectors on two public environments, an underwater ROV domain
+from TrashCan and a turbid-surface domain from Turbid-floater, with five degradation operators at
+three levels and mAP50 plus box-level error at a fixed operating point. Five of the six
+architectures were trained with two or three seeds. The results change what a robustness table
+can support. Degradation has a direction that mAP50 hides: in the underwater
+domain, night mainly silences the detector, reflection both silences and confuses it, and the two are
+indistinguishable in the aggregate metric. Seed variance is large enough to exceed the
+between-model window for two base models, so a single-run ordering is not evidence about
+architectures. The relative severity ordering of operators is not transferable across
+environments: across all eight checkpoints the absolute-loss ranges of the four non-reflection
+operators overlap, while reflection separates by a factor of six to twenty, and by thirteen to
+twenty on the three matched architectures, losing far more mAP50 underwater than on the turbid
+surface. Night is the only operator that is worst in both
+environments, which makes it the one ranking we are willing to state without an environment
+qualifier.
+
+The gating module we tested did not improve clean accuracy or robustness once replicated; we
+report it as a negative result, and as one more instance of the replication gap this benchmark was
+built to expose.
+
+\section*{Declarations}
+
+\subsection*{Data availability}
+The source image datasets are publicly available from TrashCan (Roboflow v2, CC BY 4.0) and
+Turbid-floater (Zenodo, CC BY 4.0); links and licenses are in Appendix~\ref{app:reproducibility}.
+The cleaned labels, group-wise split lists, degradation manifests, per-image box counts, result
+CSVs and the manuscript source are available at
+\url{https://github.com/Kylinking/Where-robustness-claims-break}.
+
+\subsection*{Code availability}
+The data-preparation, training, evaluation and analysis code, the FSE patch and the manuscript
+source are available at \url{https://github.com/Kylinking/Where-robustness-claims-break}.
+A fresh clone regenerates the result tables and Figures~1--5 with \texttt{make reproduce}; the
+only external dependencies are the source images, which are not redistributed.
+
+\subsection*{Funding}
+The author received no specific funding for this work.
+
+\subsection*{Competing interests}
+The author declares no competing interests.
+
+\subsection*{Author contributions}
+\textbf{Wentao Kang:} Conceptualization, Data curation, Formal analysis, Investigation,
+Methodology, Software, Validation, Visualization, Writing -- original draft, Writing -- review
+and editing.
+
+\subsection*{Acknowledgements}
+The author thanks the creators of TrashCan and Turbid-floater for releasing their datasets.
+
+\appendix
+
+\section{Full degradation matrix}\label{app:full}
+
+Table~\ref{tab:full} reports all 15 conditions for every detector.
+
+% auto-generated
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{Full mAP50 matrix for all five operators at all three severity levels. All values use
+the seed-0 checkpoint.}
+\label{tab:full}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccccccccc}
+\toprule
+Model & Ref$_L1$ & Ref$_L2$ & Ref$_L3$ & Ngt$_L1$ & Ngt$_L2$ & Ngt$_L3$ & Rai$_L1$ & Rai$_L2$ & Rai$_L3$ & Tur$_L1$ & Tur$_L2$ & Tur$_L3$ & Sma$_L1$ & Sma$_L2$ & Sma$_L3$ \\
+\midrule
+YOLOv8n & 0.368 & 0.276 & 0.211 & 0.336 & 0.205 & 0.126 & 0.384 & 0.349 & 0.266 & 0.432 & 0.418 & 0.394 & 0.421 & 0.406 & 0.367 \\
+YOLOv10n & 0.365 & 0.289 & 0.199 & 0.363 & 0.218 & 0.133 & 0.381 & 0.325 & 0.209 & 0.387 & 0.368 & 0.328 & 0.384 & 0.350 & 0.314 \\
+YOLOv11n & 0.385 & 0.307 & 0.225 & 0.364 & 0.195 & 0.133 & 0.400 & 0.389 & 0.312 & 0.445 & 0.457 & 0.450 & 0.406 & 0.395 & 0.374 \\
+YOLOv12n & 0.378 & 0.302 & 0.221 & 0.434 & 0.270 & 0.177 & 0.426 & 0.432 & 0.361 & 0.447 & 0.449 & 0.404 & 0.419 & 0.413 & 0.385 \\
+YOLOv12n+FSE & 0.397 & 0.354 & 0.281 & 0.413 & 0.277 & 0.174 & 0.430 & 0.399 & 0.271 & 0.448 & 0.422 & 0.389 & 0.444 & 0.422 & 0.401 \\
+RT-DETR-l & 0.415 & 0.384 & 0.327 & 0.383 & 0.223 & 0.091 & 0.384 & 0.375 & 0.322 & 0.420 & 0.419 & 0.398 & 0.409 & 0.392 & 0.345 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\section{Reproducibility}\label{app:reproducibility}
+
+The underwater domain is derived from TrashCan~\cite{hong2020trashcan} as distributed by
+Roboflow~\cite{roboflowTrashcan}; the turbid-surface domain is Turbid-floater~\cite{zhong2025turbid}. Both
+source datasets are released under CC BY 4.0. Code, split files, degradation parameters,
+per-image box counters and the evaluation scripts are available at
+\url{https://github.com/Kylinking/Where-robustness-claims-break}. The repository includes a
+one-command target (\texttt{make reproduce}) that regenerates the numeric tables and Figures 1--5
+from the released CSV outputs; training and evaluation scripts are included.
+The pipeline is: build group-wise splits, generate degraded test sets from the manifests, train
+with the fixed recipe, evaluate mAP with the reference implementation, and compute box-level counts
+at confidence 0.25. The numerical result tables are generated by scripts from the CSV outputs of
+that pipeline; no number in them is typed by hand. The protocol and comparison tables are
+maintained by hand and checked against their sources.
+
+\section{Threshold sensitivity}
+
+Table~\ref{tab:f1} repeats the clean operating point at each model's own F1-optimal threshold.
+The calibration gap narrows: RT-DETR-l moves from a false-alarm rate of 0.602 at the common 0.25
+threshold to 0.417 at its own 0.556 threshold, close to the YOLO range. The cost is a miss rate
+that rises from 0.422 to 0.518, so its apparent advantage on misses at 0.25 does not survive
+recalibration. The two summaries disagree about both ranking and magnitude; we report the common
+threshold as the deployment-relevant comparison and this table as the sensitivity check.
+
+% auto-generated
+\begin{table}[t]
+\centering
+\small
+\caption{Threshold sensitivity. Box-level miss/false-alarm rates at the common threshold 0.25
+(Table~\ref{tab:box}) and at each architecture's own F1-optimal threshold on the clean test split.
+All values use the seed-0 checkpoint.}
+\label{tab:f1}
+\begin{tabular}{lccc}
+\toprule
+Model & F1-opt threshold & Miss / false alarm at 0.25 & Miss / false alarm at F1-opt \\
+\midrule
+YOLOv8n & 0.263 & 0.532 / 0.511 & 0.540 / 0.506 \\
+YOLOv10n & 0.281 & 0.513 / 0.504 & 0.527 / 0.490 \\
+YOLOv11n & 0.346 & 0.508 / 0.484 & 0.537 / 0.443 \\
+YOLOv12n & 0.437 & 0.499 / 0.441 & 0.577 / 0.354 \\
+YOLOv12n+FSE & 0.472 & 0.509 / 0.445 & 0.597 / 0.355 \\
+RT-DETR-l & 0.556 & 0.422 / 0.602 & 0.518 / 0.417 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Paired changes and bootstrap intervals}
+
+Table~\ref{tab:ci} reports the paired changes in box-level miss and false-alarm rates at level 3
+relative to clean, with 95\% bootstrap intervals. Positive values mean that the degradation
+increases the rate. These are the intervals behind the claims in Section~\ref{sec:results}.
+
+% auto-generated by paper/analysis/make_ci.py
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{Paired changes in box-level rates at level 3 relative to clean, with 95\% bootstrap
+intervals (2,000 image resamples; positive means the degradation increases the rate). The top
+block is the miss-rate change and the bottom block the false-alarm-rate change. All values use
+the seed-0 checkpoint; YOLOv12n+FSE is the companion variant.}
+\label{tab:ci}
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Model & Reflection & Night & Rain/fog & Turbidity & Small obj. \\
+\midrule
+\multicolumn{6}{l}{\emph{Miss-rate change}} \\
+YOLOv8n & +0.13 [+0.10, +0.15] & +0.30 [+0.27, +0.34] & +0.19 [+0.16, +0.22] & +0.04 [+0.01, +0.07] & +0.10 [+0.07, +0.13] \\
+YOLOv10n & +0.13 [+0.11, +0.16] & +0.38 [+0.35, +0.42] & +0.27 [+0.24, +0.31] & +0.08 [+0.04, +0.11] & +0.17 [+0.14, +0.20] \\
+YOLOv11n & +0.15 [+0.12, +0.18] & +0.37 [+0.33, +0.40] & +0.18 [+0.14, +0.21] & +0.04 [+0.00, +0.07] & +0.09 [+0.07, +0.12] \\
+YOLOv12n & +0.15 [+0.12, +0.18] & +0.30 [+0.26, +0.34] & +0.13 [+0.09, +0.16] & +0.06 [+0.02, +0.09] & +0.13 [+0.10, +0.16] \\
+YOLOv12n+FSE & +0.12 [+0.10, +0.15] & +0.33 [+0.29, +0.36] & +0.27 [+0.24, +0.30] & +0.10 [+0.07, +0.13] & +0.13 [+0.10, +0.15] \\
+RT-DETR-l & +0.10 [+0.08, +0.12] & +0.41 [+0.38, +0.45] & +0.17 [+0.14, +0.20] & +0.06 [+0.03, +0.09] & +0.11 [+0.09, +0.14] \\
+\midrule
+\multicolumn{6}{l}{\emph{False-alarm-rate change}} \\
+YOLOv8n & +0.23 [+0.21, +0.26] & +0.18 [+0.13, +0.22] & +0.04 [-0.01, +0.08] & +0.05 [+0.01, +0.08] & -0.06 [-0.08, -0.03] \\
+YOLOv10n & +0.24 [+0.21, +0.26] & +0.01 [-0.07, +0.09] & +0.11 [+0.07, +0.16] & +0.08 [+0.05, +0.11] & +0.01 [-0.03, +0.04] \\
+YOLOv11n & +0.26 [+0.24, +0.29] & +0.16 [+0.11, +0.21] & -0.00 [-0.04, +0.05] & +0.00 [-0.03, +0.04] & -0.02 [-0.05, +0.01] \\
+YOLOv12n & +0.26 [+0.23, +0.29] & +0.19 [+0.14, +0.23] & +0.04 [-0.00, +0.08] & +0.02 [-0.02, +0.06] & -0.07 [-0.10, -0.04] \\
+YOLOv12n+FSE & +0.18 [+0.15, +0.21] & +0.14 [+0.08, +0.20] & -0.01 [-0.07, +0.05] & +0.05 [+0.01, +0.09] & -0.05 [-0.08, -0.01] \\
+RT-DETR-l & +0.08 [+0.06, +0.11] & +0.18 [+0.15, +0.22] & +0.06 [+0.02, +0.09] & +0.04 [+0.01, +0.07] & -0.03 [-0.06, +0.00] \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\bibliography{refs}
+\end{document}
+

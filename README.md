@@ -1,17 +1,20 @@
 # Where robustness claims break
 
-Code, data descriptors, evaluation outputs and manuscript source for the paper *Where robustness
-claims break: a two-domain, box-level evaluation of aquatic debris detectors under controlled
-image degradation*.
+Code, data descriptors, evaluation outputs, manuscript source and the PLOS ONE submission package
+for the paper *Where robustness claims break: a two-domain, box-level evaluation of aquatic debris
+detectors under controlled image degradation*.
 
-The manuscript is in [`paper/main.pdf`](paper/main.pdf) (LaTeX source in [`paper/`](paper/)). The
+The reading version is [`paper/main.pdf`](paper/main.pdf) (LaTeX source in [`paper/`](paper/)). The
 study evaluates six detectors on an underwater ROV domain derived from TrashCan and a
 turbid-surface domain from Turbid-floater, under five controlled image-level degradations.
+
+Target journal: PLOS ONE (Research Article). The submission files are in [`paper/plos_one/`](paper/plos_one/):
+single-file manuscript, separate TIFF figures, cover letter, and declarations.
 
 ## Quick start: reproduce the tables and figures
 
 The released CSV outputs in `runs/deg/` are sufficient to regenerate every numeric table and
-Figures 1--4 without downloading images or retraining:
+Figures 1--5 without downloading images or retraining:
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
@@ -22,10 +25,11 @@ make reproduce
 `make reproduce` runs, in order:
 
 - `make tables`: `paper/analysis/make_tables.py` and `paper/analysis/make_ci.py`;
-- `make figures`: `paper/analysis/make_figures.py` and `paper/analysis/make_fig3.py`;
+- `make figures`: `paper/analysis/make_figures.py`, `make_fig3.py`, `make_fig5.py`;
 - `make check`: `paper/analysis/check_refs.py`.
 
-To rebuild the PDF (optional; needs Tectonic):
+Fig. 5 is drawn from committed per-example predictions and four source images; it does not need
+model weights. To rebuild the reading PDF (optional; needs Tectonic):
 
 ```bash
 make paper
@@ -35,6 +39,8 @@ make paper
 
 ```
 paper/                 manuscript source, tables, figures, analysis scripts, compiled PDF
+paper/plos_one/        PLOS ONE submission package (manuscript, TIFFs, cover letter, build scripts)
+paper/CITATION_AUDIT.md  citation audit record (Crossref/DataCite/arXiv checks, fixes)
 runs/deg/              released evaluation CSVs, per-image box counters, F1 outputs, split results
 data/                  labels.zip, split lists, degradation manifests, source metadata
 run_configs/           per-run arguments (model, data, seed, epochs) for every checkpoint
@@ -111,6 +117,28 @@ The released `runs/deg/` CSVs are the source of the paper's tables and figures. 
 so that the numbers can be checked without retraining. Hardware and package versions can change
 retrained results slightly; the released files are the exact outputs used in the manuscript.
 
+## PLOS ONE submission package
+
+`paper/plos_one/` contains the template-based submission:
+
+- `manuscript.tex` / `manuscript.pdf`: single-file PLOS manuscript with line numbers; figures are
+  captions only, as PLOS requires separate figure files.
+- `figures/Fig1.tif` ... `figures/Fig5.tif`: five separate 300 dpi TIFFs.
+- `cover_letter.pdf`, `cover_letter.docx`.
+- `refs.bib`, `plos2025.bst`, `preamble.tex`, `build.py`, `make_figures.py`, `README.md`.
+- Author: Wentao Kang, Leshan Vocational and Technical College, Leshan, Sichuan, China;
+  corresponding e-mail kylinsmail@gmail.com.
+
+Rebuild the submission manuscript from the current sections and tables:
+
+```bash
+make plos
+```
+
+This runs `paper/plos_one/build.py` (flattening sections and tables, stripping embedded figures)
+and compiles `manuscript.tex` with Tectonic. See `paper/plos_one/README.md` for the submission
+fields and the open items (ORCID, final funding/competing wording, AI-use disclosure, reviewers).
+
 ## Scope and caveats
 
 - `runs/deg/box_metrics_summary.md` and `runs/deg/two_domain_summary.md` are not included: they are
@@ -120,6 +148,8 @@ retrained results slightly; the released files are the exact outputs used in the
   `yolo12n-fse*.yaml` variants from the exploration are not included.
 - The repo is a reproducibility artifact for the manuscript; the paper's limitations (two
   environments, three matched architectures, synthetic degradations) are stated in the text.
+- Citation metadata, the TrashCan author correction, the Redmon citation and the AquaTax-4
+  attribution fix are recorded in `paper/CITATION_AUDIT.md`.
 
 ## License
 

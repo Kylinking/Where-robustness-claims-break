@@ -1,31 +1,27 @@
 \begin{abstract}
 \noindent
-Robustness of aquatic debris detectors is usually reported as mAP50 under a few conditions. Such
-scores do not show whether degradation moves the operating point toward misses or false alarms,
-or how much of a ranking survives seed and split variation. We evaluate two public benchmarks, an
-underwater ROV debris domain (TrashCan, 5{,}045 images) and a turbid-surface domain
-(Turbid-floater, 2{,}998 images), six detectors trained under one recipe, five image-level
-degradations at three levels, and report mAP50 together with box-level miss and false-alarm rates
-at a fixed threshold.
+Robustness of underwater aquatic-debris detectors is usually reported as mAP50 under a few
+conditions. Such scores do not show whether degradation moves the operating point toward misses
+or false alarms, or how much of a ranking survives seed and split variation. We evaluate six
+detectors on an underwater ROV benchmark (TrashCan, 5{,}045 images) under one training recipe and
+five image-level degradations at three levels, and report mAP50 together with box-level miss and
+false-alarm rates at a fixed threshold.
 
-In the underwater domain, night lowers mAP50 most and raises the miss rate from about 0.50 to
-0.80--0.89 on the four base YOLO checkpoints. Reflection raises the miss rate by 0.13--0.15 and
-the false-alarm rate by 0.24--0.26 at the same time, a combination mAP50 cannot distinguish from
-a condition that only blinds. Seed noise is architecture-dependent: clean mAP50 standard
-deviations span 0.004--0.021 across five replicated architectures, and the two-seed spans of
-YOLOv10n (0.032) and YOLOv11n (0.041) exceed the 0.021 window of architecture means. Across eight
-checkpoints (five underwater, three turbid-surface), the four non-reflection operators have
-overlapping absolute-loss ranges; reflection is the only operator whose absolute costs separate
-cleanly. On the three YOLO architectures present in both domains, reflection removes 0.20--0.21
-mAP50 underwater but 0.011--0.016 in the turbid-surface domain, while night is worst in both. The
-relative-view disagreement is largely a denominator effect of the different clean baselines
-(about 0.43 versus 0.71).
+Night lowers mAP50 most and raises the miss rate from about 0.50 to 0.80--0.89 on the four base
+YOLO checkpoints. Reflection raises the miss rate by 0.13--0.15 and the false-alarm rate by
+0.24--0.26 at the same time, a combination mAP50 cannot distinguish from a condition that only
+blinds. Seed noise is architecture-dependent: clean mAP50 standard deviations span 0.004--0.021
+across five replicated architectures, and the two-seed spans of YOLOv10n (0.032) and YOLOv11n
+(0.041) exceed the 0.021 window of architecture means. Across four group-wise splits of
+YOLOv12n+FSE, test mAP50 ranges from 0.373 to 0.574 (SD 0.077), twenty times the smallest seed
+SD. At F1-optimal thresholds, RT-DETR's miss advantage narrows but remains, while its false-alarm
+rate falls into the YOLO range. A gating module does not improve clean accuracy or robustness once
+replicated.
 
-Relative rankings measured in one environment are not external-validity evidence. Splits,
+Rankings measured in one underwater environment are not external-validity evidence. Splits,
 degradation parameters and evaluation code are released.
 
 \vspace{0.5em}
-\noindent\textbf{Keywords:} aquatic debris detection; underwater and turbid-surface benchmarks;
-robustness evaluation; image degradation; box-level error decomposition; external validity;
-reproducible benchmarks.
+\noindent\textbf{Keywords:} aquatic debris detection; underwater ROV benchmark; robustness
+evaluation; image degradation; box-level error decomposition; reproducible benchmarks.
 \end{abstract}

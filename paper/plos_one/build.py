@@ -67,7 +67,7 @@ def main():
     # The PLOS main file carries no appendix; its data statement points to S1 Appendix.
     main_text = main_text.replace("Appendix~\\ref{app:reproducibility}", "S1 Appendix")
 
-    title = ("Where robustness claims break: a two-domain, box-level evaluation of "
+    title = ("Where robustness claims break: a box-level evaluation of "
              "aquatic debris detectors under controlled image degradation")
 
     front = r"""\begin{document}
@@ -75,7 +75,7 @@ def main():
 
 \begin{flushleft}
 {\Large
-\textbf{Where robustness claims break: a two-domain, box-level evaluation of aquatic debris detectors under controlled image degradation}
+\textbf{Where robustness claims break: a box-level evaluation of underwater debris detectors under controlled image degradation}
 }
 \newline
 \\

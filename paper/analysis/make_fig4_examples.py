@@ -1,4 +1,4 @@
-"""Render Fig. 5: level-3 night and reflection examples from Domain 1."""
+"""Render Fig. 4: level-3 night and reflection examples from the underwater domain."""
 
 import json
 from pathlib import Path
@@ -12,7 +12,7 @@ from matplotlib.patches import Rectangle
 from PIL import Image
 
 PAPER = Path(__file__).resolve().parents[1]
-SOURCES = PAPER / "figures" / "fig5_examples.json"
+SOURCES = PAPER / "figures" / "fig4_examples.json"
 OUT = PAPER / "figures"
 
 COLORS = {"yolo12n": "#00A6FF", "rtdetr": "#FF7A00"}
@@ -36,7 +36,7 @@ def main():
     records = json.loads(SOURCES.read_text())
     fig, axes = plt.subplots(2, 2, figsize=(6.6, 6.7), dpi=200)
     for ax, rec in zip(axes.ravel(), records):
-        img = Image.open(PAPER / "figures" / "fig5_examples" / rec["image"])
+        img = Image.open(PAPER / "figures" / "fig4_examples" / rec["image"])
         ax.imshow(img)
         for box in rec["gt"]:
             draw_box(ax, box, "#39FF14", linestyle=(0, (3, 2)))
@@ -66,7 +66,7 @@ def main():
     )
     fig.subplots_adjust(left=0.01, right=0.99, top=0.95, bottom=0.07, wspace=0.03, hspace=0.16)
     for suffix in ("pdf", "png"):
-        path = OUT / f"fig5_examples.{suffix}"
+        path = OUT / f"fig4_examples.{suffix}"
         fig.savefig(path, bbox_inches="tight", facecolor="white")
         print("wrote", path)
     plt.close(fig)

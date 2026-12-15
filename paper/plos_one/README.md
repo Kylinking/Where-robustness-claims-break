@@ -4,12 +4,12 @@ Target: **PLOS ONE**, Research Article. Decision date: 2026-12-15.
 
 ## Why PLOS ONE
 
-- No page or figure limit; the paper is a 13-page main text plus a 2-page S1 Appendix, with five
-  figures and seven main tables.
+- No page or figure limit; the paper is an 11-page main text plus a 2-page S1 Appendix, with four
+  figures and eight main tables.
 - PLOS ONE's criteria explicitly ask for technical soundness, appropriate controls and
   replication, and state that negative and zero results are considered. This paper closes off a
-  ranking claim with a pre-specified protocol, five replicated architectures, paired bootstrap
-  intervals and two environments, rather than proposing a new detector.
+  ranking claim with a pre-specified protocol, five replicated architectures and paired bootstrap
+  intervals on one underwater benchmark, rather than proposing a new detector.
 - PLOS ONE uses numbered Vancouver references and the supplied `plos2025.bst`; the manuscript
   already uses numeric citations.
 
@@ -20,9 +20,8 @@ Target: **PLOS ONE**, Research Article. Decision date: 2026-12-15.
   file contains no appendix; the Supporting Information caption points to S1 Appendix.
 - `S1_Appendix.tex`, `S1_Appendix.pdf`: the four appendices (full matrix, reproducibility,
   threshold sensitivity, paired CIs) as Supporting Information, with their tables and citations.
-- `figures/Fig1.tif` ... `figures/Fig5.tif`: separate figure files. Order: Fig 1 variance, Fig 2
-  condition curves, Fig 3 miss/false-alarm trajectories, Fig 4 cross-domain absolute losses,
-  Fig 5 level-3 examples.
+- `figures/Fig1.tif` ... `figures/Fig4.tif`: separate figure files. Order: Fig 1 condition curves,
+  Fig 2 miss/false-alarm trajectories, Fig 3 variance, Fig 4 level-3 examples.
 - `cover_letter.pdf` and `cover_letter.docx`.
 - `refs.bib`, `plos2025.bst`.
 - `preamble.tex` and `build.py`: rebuild the single-file manuscript from `paper/sections/` and
@@ -44,20 +43,21 @@ because PLOS forbids embedded figures and `\input` in the submission `.tex`.
 ## Submission-system fields
 
 - Article type: Research Article.
-- Title: Where robustness claims break: a two-domain, box-level evaluation of aquatic debris
-  detectors under controlled image degradation (16 words).
+- Title: Where robustness claims break: a box-level evaluation of underwater debris detectors
+  under controlled image degradation (15 words).
 - Short title: Where robustness claims break (28 characters).
 - Author: Wentao Kang, Leshan Vocational and Technical College, Leshan, Sichuan, China.
 - Corresponding author: Wentao Kang, kylinsmail@gmail.com.
-- Abstract: the manuscript abstract is 256 words (limit 300); it contains no citations.
+- Abstract: the manuscript abstract is 226 words (limit 300); it contains no citations.
 - Funding: no specific funding (confirm before submitting).
 - Competing interests: none declared (confirm before submitting).
 - Author contributions: sole author; CRediT statement is in the manuscript.
-- Data availability: source datasets public (CC BY 4.0); derived artifacts and code at
-  https://github.com/Kylinking/Where-robustness-claims-break.
-- Code availability: same repository; `make reproduce` regenerates tables and Figures 1--4,
-  Fig. 5, the r summary and the split checks.
-- Figures: five separate TIFFs; do not upload the manuscript PDF with figures embedded.
+- Data availability: TrashCan public (CC BY 4.0); derived artifacts and code at
+  https://github.com/Kylinking/Where-robustness-claims-break. Exploratory D2 artifacts are retained
+  but not used in the paper.
+- Code availability: same repository; `make reproduce` regenerates tables and Figures 1--3, Fig. 4
+  from its released predictions and source images, and the split checks.
+- Figures: four separate TIFFs; do not upload the manuscript PDF with figures embedded.
 - Appendices A--D are uploaded as `S1_Appendix.pdf`; `manuscript.pdf` contains only the
   Supporting Information caption, not the appendix body.
 

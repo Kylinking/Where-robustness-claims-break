@@ -84,3 +84,4 @@ and, where needed, the article text. No training-memory bibliographies were used
   be listed here rather than silently rewritten.
 - The He et al. evidence is from the public MDPI page (abstract and results text); no number from
   it is used in the manuscript.
+- **D2 范围冻结（2026-12-15 晚）**：论文改为单域 D1 后，Turbid-floater 只在 Limitations 的排除说明中出现；D2 的数字、表格、图、r 与 2,029 前缀组不再属于论文。Zhong et al. 仍作为排除说明的引用保留。

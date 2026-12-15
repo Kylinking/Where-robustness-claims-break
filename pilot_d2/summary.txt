@@ -1,0 +1,28 @@
+D2 images: 2998
+matched source: 2691 (89.8%); exact md5: 400
+families: {'from_ji': 173, 'from_kunming': 103, 'from_China Institute of Water Resources and Hydropower Research': 423, 'from_Cheng_2021_ICCV': 949, 'from_baidu': 727, 'from_google': 316, 'unmapped': 307}
+group types: {'sequence': 276, 'public_dataset': 1372, 'web': 1043, 'unmapped': 307}
+sequence families: {'from_ji': 173, 'from_kunming': 103}
+dHash-0 clusters: 2868, cross-split clusters: 6
+dHash<=2 clusters: 2752, cross-split clusters: 28
+dHash<=3 clusters: 2676, cross-split clusters: 48
+
+d0 cross-split examples:
+  val:ji_1_jpg.rf.32be0be0dead86ed32cbaa0665ae87ec.jpg, train:ji_2_jpg.rf.d39eeeb8a040f8338e399be29a462a35.jpg, train:ji_5_jpg.rf.65066277e1da737655efc29b7b134c47.jpg, train:ji_6_jpg.rf.8d9e1978f576ccc55590f7b2eb7033b7.jpg, train:ji_7_jpg.rf.126e0f23faf83fc0ac0603789bf2d518.jpg
+  val:ji_1_jpg.rf.dd9d9abaefbe275a6460328f124dda4c.jpg, train:ji_3_jpg.rf.af7433ad4efdeb2988a41344b3422983.jpg, train:ji_4_jpg.rf.8e33abf94f57820adf9755fa7161eca5.jpg, train:ji_5_jpg.rf.9e4ee563944cb81cca1d8e98da63ff78.jpg
+  train:2951.jpg, val:2989.jpg, train:0798.jpg
+  val:000690_jpg.rf.2054a3dcd9d4a925611fb22653a68df2.jpg, train:000229_jpg.rf.625ed231f837375a220589e10e510f33.jpg
+  val:0907.jpg, train:2980.jpg
+  test:99d55079562e87604f0c68bd36eb3c9f_jpeg.rf.07d9c398ef102152872e15686f945ac8.jpg, train:e3904b42fdc44aef5424f40b66e75691_jpeg.rf.d4e7b24f1f01a16e43c4ed87f0750e43.jpg
+
+d2 cross-split examples:
+  val:ji_1_jpg.rf.f00b0e56b197014332e5e7d25d4c7293.jpg, train:ji_3_jpg.rf.2b06f343500492aac3490fa91af0c904.jpg, train:ji_3_jpg.rf.2ec775528eb506cf330af748cfe4ad2d.jpg, train:ji_4_jpg.rf.29a016fda9c47540baeaac28bb2cf812.jpg, train:ji_5_jpg.rf.a927a249931c5e4645e09949a137de01.jpg, train:ji_6_jpg.rf.2b2d80271a649d27550035f8ab5e84f1.jpg, train:ji_7_jpg.rf.91e454404c2d4c0e82e6e0028affea50.jpg, test:ji_8_jpg.rf.0817b6c3d4e25a8a72295c8ec86b3ae7.jpg
+  val:ji_1_jpg.rf.32be0be0dead86ed32cbaa0665ae87ec.jpg, train:ji_2_jpg.rf.d39eeeb8a040f8338e399be29a462a35.jpg, train:ji_5_jpg.rf.65066277e1da737655efc29b7b134c47.jpg, train:ji_6_jpg.rf.8d9e1978f576ccc55590f7b2eb7033b7.jpg, train:ji_7_jpg.rf.126e0f23faf83fc0ac0603789bf2d518.jpg
+  val:-_20240731142836-1-_jpg.rf.dbe1c81fa3640e0d723957080342c5f5.jpg, val:446_jpg.rf.754c8667704f7eec50fe9874e3b23102.jpg, test:99d55079562e87604f0c68bd36eb3c9f_jpeg.rf.07d9c398ef102152872e15686f945ac8.jpg, train:e3904b42fdc44aef5424f40b66e75691_jpeg.rf.d4e7b24f1f01a16e43c4ed87f0750e43.jpg
+  train:000300_jpg.rf.79405d377bad71bb03b7a10d89ecd3f3.jpg, val:000858_jpg.rf.3896d230fed69a6eb82304a664fc940c.jpg, val:000986_jpg.rf.2520ae2415a288810ac92d37440b7ec5.jpg, train:000733_jpg.rf.ea3e00a842d68ddd8c8edfc403ef72fa.jpg
+  val:ji_1_jpg.rf.dd9d9abaefbe275a6460328f124dda4c.jpg, train:ji_3_jpg.rf.af7433ad4efdeb2988a41344b3422983.jpg, train:ji_4_jpg.rf.8e33abf94f57820adf9755fa7161eca5.jpg, train:ji_5_jpg.rf.9e4ee563944cb81cca1d8e98da63ff78.jpg
+  train:-2024-07-26-153330_png.rf.9d65b3807541e25bb916d8862f71d18d.jpg, test:e033f9135507e1da5882a2042fd2ba7c_jpeg.rf.3ddd742a66774b05962da1e7b9fa4143.jpg, train:water-pollution_jpg.rf.9c795c293f8144382a741a741a591072.jpg
+  test:000101_jpg.rf.3db0829ffcc3422eb60bc3ac52042c54.jpg, train:000351_jpg.rf.d3418564934bd99a97c482e8eda931c6.jpg, train:000803_jpg.rf.860baf0f2b0d19f40829ae9746a6a658.jpg
+  train:2951.jpg, val:2989.jpg, train:0798.jpg
+  train:ji_41_jpg.rf.53be747c7c768da66ce7c4dfecb1c1b9.jpg, train:ji_41_jpg.rf.e411c5067486aceec8d1bea18fd7fd72.jpg, val:ji_40_jpg.rf.112f3d61bcd75a20c8418cee0f498b30.jpg
+  test:-_20240731142621-2-_jpg.rf.c50a37ccea1642bde05d0047717541db.jpg, train:dd2a13f9b6c630040a3db3a3dc58ffee_jpeg.rf.0ea72ff827274754b3cc3a9bfc188961.jpg

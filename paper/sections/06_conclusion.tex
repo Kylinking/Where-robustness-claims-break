@@ -1,22 +1,20 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-We evaluated six aquatic-debris detectors on two public environments, an underwater ROV domain
-from TrashCan and a turbid-surface domain from Turbid-floater, with five degradation operators at
-three levels and mAP50 plus box-level error at a fixed operating point. Five of the six
-architectures were trained with two or three seeds. The results change what a robustness table
-can support. Degradation has a direction that mAP50 hides: in the underwater
-domain, night mainly silences the detector, reflection both silences and confuses it, and the two are
-indistinguishable in the aggregate metric. Seed variance is large enough to exceed the
-between-model window for two base models, so a single-run ordering is not evidence about
-architectures. The relative severity ordering of operators is not transferable across
-environments: across all eight checkpoints the absolute-loss ranges of the four non-reflection
-operators overlap, while reflection separates by a factor of six to twenty, and by thirteen to
-twenty on the three matched architectures, losing far more mAP50 underwater than on the turbid
-surface. Night is the only operator that is worst in both
-environments, which makes it the one ranking we are willing to state without an environment
-qualifier.
+We evaluated six underwater debris detectors on one public ROV benchmark, with five degradation
+operators at three levels and mAP50 plus box-level error at a fixed operating point. Five of the
+six architectures were trained with two or three seeds. The results change what a robustness
+table can support. Degradation has a direction that mAP50 hides: underwater, night mainly
+silences the detector, reflection both silences and confuses it, and the two are indistinguishable
+in the aggregate metric. Seed variance is large enough to exceed the between-model window for two
+base models, and four group-wise splits span 0.373 to 0.574 mAP50, so a single-run or single-split
+ordering is not evidence about architectures. The operating point is not neutral: at a fixed
+threshold RT-DETR has the lowest miss rate but the highest false-alarm rate, and recalibrating to
+F1-optimal thresholds narrows its miss advantage without reversing the miss ranking. The gating
+module we tested did not improve clean accuracy or robustness once replicated; we report it as a
+negative result, and as one more instance of the replication gap this benchmark was built to
+expose.
 
-The gating module we tested did not improve clean accuracy or robustness once replicated; we
-report it as a negative result, and as one more instance of the replication gap this benchmark was
-built to expose.
+The claims are bounded by the benchmark: one underwater ROV collection, one class, one primary
+split, synthetic degradations, and split variance measured for one architecture. Whether the
+ordering transfers to other underwater collections or surface environments remains untested.

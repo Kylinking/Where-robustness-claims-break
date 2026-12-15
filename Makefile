@@ -10,12 +10,11 @@ splits:
 tables:
 	$(PY) paper/analysis/make_tables.py
 	$(PY) paper/analysis/make_ci.py
-	$(PY) paper/analysis/make_r.py
 
 figures:
 	$(PY) paper/analysis/make_figures.py
 	$(PY) paper/analysis/make_fig3.py
-	$(PY) paper/analysis/make_fig5.py
+	$(PY) paper/analysis/make_fig4_examples.py
 
 check:
 	$(PY) make_splits.py --check

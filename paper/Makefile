@@ -8,12 +8,11 @@ all: tables figures pdf
 tables:
 	$(PY) analysis/make_tables.py
 	$(PY) analysis/make_ci.py
-	$(PY) analysis/make_r.py
 
 figures:
 	$(PY) analysis/make_figures.py
 	$(PY) analysis/make_fig3.py
-	$(PY) analysis/make_fig5.py
+	$(PY) analysis/make_fig4_examples.py
 
 pdf: tables
 	tectonic -X compile main.tex

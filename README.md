@@ -1,12 +1,12 @@
 # Where robustness claims break
 
 Code, data descriptors, evaluation outputs, manuscript source and the PLOS ONE submission package
-for the paper *Where robustness claims break: a two-domain, box-level evaluation of aquatic debris
-detectors under controlled image degradation*.
+for the paper *Where robustness claims break: a box-level evaluation of underwater debris detectors
+under controlled image degradation*.
 
 The reading version is [`paper/main.pdf`](paper/main.pdf) (LaTeX source in [`paper/`](paper/)). The
-study evaluates six detectors on an underwater ROV domain derived from TrashCan and a
-turbid-surface domain from Turbid-floater, under five controlled image-level degradations.
+study evaluates six detectors on one underwater ROV benchmark derived from TrashCan, under five
+controlled image-level degradations.
 
 Target journal: PLOS ONE (Research Article). The submission files are in [`paper/plos_one/`](paper/plos_one/):
 main-text manuscript, separate S1 Appendix, separate TIFF figures, cover letter, and declarations.
@@ -14,9 +14,8 @@ main-text manuscript, separate S1 Appendix, separate TIFF figures, cover letter,
 ## Quick start: reproduce the tables and figures
 
 The released CSV outputs in `runs/deg/` are sufficient to regenerate every numeric table and
-Figures 1--4 without downloading images or retraining; Fig. 5 is generated from released
-per-example predictions and source images, and the two correlations are recomputed from the
-released matrices:
+Figures 1--3 without downloading images or retraining; Fig. 4 is generated from released
+per-example predictions and source images:
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
@@ -26,12 +25,12 @@ make reproduce
 
 `make reproduce` runs, in order:
 
-- `make splits`: `make_splits.py` validates `data/groups.csv` and rebuilds the 15 split lists;
-- `make tables`: `paper/analysis/make_tables.py`, `make_ci.py` and `make_r.py`;
-- `make figures`: `paper/analysis/make_figures.py`, `make_fig3.py`, `make_fig5.py`;
+- `make splits`: `make_splits.py` validates `data/groups.csv` and rebuilds the split lists;
+- `make tables`: `paper/analysis/make_tables.py` and `paper/analysis/make_ci.py`;
+- `make figures`: `paper/analysis/make_figures.py`, `make_fig3.py` and `make_fig4_examples.py`;
 - `make check`: `make_splits.py --check` and `paper/analysis/check_refs.py`.
 
-Fig. 5 is drawn from committed per-example predictions and four source images; it does not need
+Fig. 4 is drawn from committed per-example predictions and four source images; it does not need
 model weights. To rebuild the reading PDF (optional; needs Tectonic):
 
 ```bash
@@ -46,11 +45,12 @@ paper/plos_one/        PLOS ONE submission package (main text, S1 Appendix, TIFF
 paper/CITATION_AUDIT.md  citation audit record (Crossref/DataCite/arXiv checks, fixes)
 runs/deg/              released evaluation CSVs, per-image box counters, F1 outputs, split results
 data/                  labels.zip, groups.csv, split lists, degradation manifests, source metadata
+pilot_d2/              exploratory second-domain source-mapping and near-duplicate pilot; not part of the paper
 run_configs/           per-run arguments (model, data, seed, epochs) for every checkpoint
 fse/                   FSE companion patch and toggle script
 prepare_data.py        assemble merged datasets from downloaded source images
 make_splits.py         validate groups.csv and rebuild the split lists
-build_degraded.py      build the 15 degraded test sets per domain
+build_degraded.py      build the 15 degraded test sets for the underwater domain
 train_baseline_merged.py   unified training recipe
 deg_eval.py            clean and degraded test evaluation (mAP / mPC / RR inputs)
 box_metrics.py         per-image TP/FP/FN counters at a fixed operating point
@@ -62,49 +62,50 @@ eval_merged.py         extra evaluation helper (mAP and image-level presence)
 
 ## Data
 
-The raw images are not redistributed. They are public:
+The raw images are not redistributed. The paper uses:
 
 - **TrashCan** (underwater ROV domain): Hong, Fulton and Sattar (2020), arXiv:2007.08097; data DOI
   10.13020/g1gx-y834; we use the Roboflow `trashcan` v2 release (7,083 images, 2024-01-30, CC BY
   4.0), https://universe.roboflow.com/trashcan/trashcan-5aie2/dataset/2.
-- **Turbid-floater** (turbid-surface domain): Zhong et al. (2025), *Scientific Reports* 16:1373,
-  https://doi.org/10.1038/s41598-025-31043-9; data on Zenodo,
-  https://doi.org/10.5281/zenodo.15631053 (CC BY 4.0).
 
 The released labels (`data/labels.zip`), group manifest (`data/groups.csv`), split lists
-(`data/splits/`) and degradation manifests (`data/manifests/`) are derived from these sources.
-The TrashCan labels keep only debris categories, merge them into one class, and discard frames
-without a debris box (5,045 images); Turbid-floater is used as released (2,998 images).
+(`data/splits/`) and degradation manifests (`data/manifests/`) are derived from this source. The
+TrashCan labels keep only debris categories, merge them into one class, and discard frames without
+a debris box (5,045 images).
 
-Splits are group-wise. Domain 1 has 264 video groups (filename prefix `vid_XXXXXX`); Domain 2
-has 2,029 filename-prefix groups (prefix before `.rf.`, 1 to 5 images each), for 2,293 groups in
-total. No group crosses a split. `data/groups.csv` records the group and split of every image;
+Splits are made by video group. The benchmark has 264 video groups (filename prefix `vid_XXXXXX`);
+no group crosses a split. `data/groups.csv` records the group and split of every image;
 `make_splits.py --check` validates the mapping, and `make_splits.py` rebuilds all split lists.
 
-Rebuild the merged datasets from downloaded images:
+A second, turbid-surface dataset (Turbid-floater, Zhong et al., *Scientific Reports* 16:1373,
+2025) was examined but is **not used in the paper**. Its public release provides no source-video
+identifiers, and the available filename-prefix split allowed near-duplicate frames to cross
+train/validation/test. Exploratory D2 data, result CSVs, tables/figures and scripts are retained in
+the repository (`runs/deg/turbid_*`, `pilot_d2/`, `paper/analysis/make_r.py`); they are not part of
+the manuscript. See `pilot_d2/SUMMARY.md`.
+
+Rebuild the merged dataset from downloaded images:
 
 ```bash
 python prepare_data.py --trashcan-raw /path/to/trashcan-export \
   --turbid-raw /path/to/Turbid-floater
 python build_degraded.py trashcan
-python build_degraded.py turbid
 ```
 
 `prepare_data.py` links images into `datasets/merged/{trashcan,turbid}` and builds the three
 alternative TrashCan splits under `datasets/var/`. Use `--copy` to copy images instead of
-symlinking them. `build_degraded.py` writes the 15 degraded test sets per domain plus YAML files
-and a manifest. The exact implementation parameters are in `build_degraded.py`, the manifests,
-and the paper's operator table.
+symlinking them. `build_degraded.py` writes the 15 degraded test sets plus YAML files and a
+manifest. The exact implementation parameters are in `build_degraded.py`, the manifests, and the
+paper's operator table.
 
 ## Training and evaluation
 
 All runs use the same recipe: 640 px input, batch 16, 150 epochs, no early stopping, COCO-pretrained
 weights, one Apple M-series GPU (scripts currently set `device="mps"`; change it for CUDA or CPU),
-and fixed seeds. Example baseline runs:
+and fixed seeds. Example runs:
 
 ```bash
 python train_baseline_merged.py --data datasets/merged/trashcan.yaml --model yolov8n.pt --name y8n_s0 --seed 0
-python train_baseline_merged.py --data datasets/merged/turbid.yaml --model yolov8n.pt --name turbid_y8n --seed 0
 python train_baseline_merged.py --data datasets/merged/trashcan.yaml --model rtdetr-l.pt --name rtdetr_l_s0 --epochs 100
 ```
 
@@ -134,7 +135,7 @@ retrained results slightly; the released files are the exact outputs used in the
   are captions only, as PLOS requires separate figure files.
 - `S1_Appendix.tex` / `S1_Appendix.pdf`: appendices A--D as Supporting Information; their
   caption is in the main text.
-- `figures/Fig1.tif` ... `figures/Fig5.tif`: five separate 300 dpi TIFFs.
+- `figures/Fig1.tif` ... `figures/Fig4.tif`: four separate 300 dpi TIFFs.
 - `cover_letter.pdf`, `cover_letter.docx`.
 - `refs.bib`, `plos2025.bst`, `preamble.tex`, `build.py`, `make_figures.py`, `README.md`.
 - Author: Wentao Kang, Leshan Vocational and Technical College, Leshan, Sichuan, China;
@@ -148,26 +149,27 @@ make plos
 
 This runs `paper/plos_one/build.py` (flattening sections and tables, stripping embedded figures,
 splitting the appendix into S1) and compiles `manuscript.tex` and `S1_Appendix.tex` with
-Tectonic. See `paper/plos_one/README.md` for the submission
-fields and the open items (ORCID, final funding/competing wording, AI-use disclosure, reviewers).
+Tectonic. See `paper/plos_one/README.md` for the submission fields and the open items (ORCID, final
+funding/competing wording, AI-use disclosure, reviewers).
 
 ## Scope and caveats
 
+- The paper is a single-domain evaluation of one underwater ROV benchmark. The second turbid-surface
+  dataset is excluded because its public release does not support a source-group split; its
+  exploratory artifacts are retained but not claimed.
 - `runs/deg/box_metrics_summary.md` and `runs/deg/two_domain_summary.md` are not included: they are
   internal working notes and are stale in places. The authoritative tables are in `paper/tables/`,
   generated from `runs/deg/` by the scripts.
 - The FSE patch is the final A2C2f frequency-spatial gate used for this release; the earlier
   `yolo12n-fse*.yaml` variants from the exploration are not included.
-- The repo is a reproducibility artifact for the manuscript; the paper's limitations (two
-  environments, three matched architectures, synthetic degradations) are stated in the text.
-- Citation metadata, the TrashCan author correction, the Redmon citation and the AquaTax-4
-  attribution fix are recorded in `paper/CITATION_AUDIT.md`.
-- He et al. (2026, `Sustainability` 18(17):8986) is cited as a three-seed, group-disjoint
-  underwater method study and distinguished in Related work and Table 1.
+- Citation metadata, the TrashCan author correction, the Redmon citation, the AquaTax-4 attribution
+  fix and the He et al. 2026 addition are recorded in `paper/CITATION_AUDIT.md`.
+- He et al. (2026, `Sustainability` 18(17):8986) is cited as a three-seed, group-disjoint underwater
+  method study and distinguished in Related work and Table 1.
 
 ## License
 
-Code in this repository is released under the Apache License 2.0 (`LICENSE`). The source
-datasets and the derived labels/splits remain subject to the CC BY 4.0 licenses of TrashCan and
+Code in this repository is released under the Apache License 2.0 (`LICENSE`). The source datasets
+and the derived labels/splits remain subject to the CC BY 4.0 licenses of TrashCan and
 Turbid-floater; cite the original sources when using them. The FSE patch applies to Ultralytics
 8.4.215, which is distributed under its own license.

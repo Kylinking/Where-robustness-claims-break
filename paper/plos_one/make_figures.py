@@ -13,8 +13,7 @@ FIGS = [
     ("fig1_conditions.pdf", "Fig1.tif"),
     ("fig2_prspace.pdf", "Fig2.tif"),
     ("fig3_variance.pdf", "Fig3.tif"),
-    ("fig4_crossdomain.pdf", "Fig4.tif"),
-    ("fig5_examples.pdf", "Fig5.tif"),
+    ("fig4_examples.pdf", "Fig4.tif"),
 ]
 
 

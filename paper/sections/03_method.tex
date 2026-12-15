@@ -1,48 +1,35 @@
 \section{Materials and methods}
 \label{sec:method}
 
-\subsection{Benchmarks and splits}
+\subsection{Benchmark and splits}
 
-Domain 1 is an underwater ROV domain derived from TrashCan~\cite{hong2020trashcan}. The original
-TrashCan collection contains 7{,}212 annotated images from Japan Agency for Marine-Earth Science
-and Technology (JAMSTEC) ROV footage across 22 categories~\cite{hong2020trashcan}; we use the
-public Roboflow release (version 2, 7{,}083 images, CC BY 4.0)~\cite{roboflowTrashcan}. We keep
+The benchmark is an underwater ROV domain derived from TrashCan~\cite{hong2020trashcan}. The
+original TrashCan collection contains 7{,}212 annotated images from Japan Agency for Marine-Earth
+Science and Technology (JAMSTEC) ROV footage across 22 categories~\cite{hong2020trashcan}; we use
+the public Roboflow release (version 2, 7{,}083 images, CC BY 4.0)~\cite{roboflowTrashcan}. We keep
 only debris annotations, merge the debris categories into one class, and discard frames that are
 left with no debris box; 5{,}045 images remain, of which 3{,}568 are used for training, 842 for
-validation and 635 for test. Domain 2 is the Turbid-floater benchmark~\cite{zhong2025turbid},
-with 2{,}069 training, 468 validation and 461 test images of floating debris in turbid, dynamic
-surface water. Both domains are single-class detection problems with axis-aligned boxes.
-TrashCan (Roboflow v2) and Turbid-floater (Zenodo) are both distributed under CC BY 4.0.
+validation and 635 for test. The task is single-class detection with axis-aligned boxes. The
+TrashCan release is distributed under CC BY 4.0.
 
-Splits are made by source group, not by frame. Domain 1 contains 264 video groups (filename
-prefix \texttt{vid\_XXXXXX}); Domain 2 contains 2{,}029 filename-prefix groups (the prefix before
-\texttt{.rf.}; one to five images each), giving 2{,}293 groups in total. A group is assigned whole
-to train, validation or test, so that near-duplicate frames of one clip or image series cannot
-appear on both sides of the boundary. This is the split used for all main results; no group
-crosses a split, and group identifiers and the group-to-split assignment are released. To measure
-how much the split itself matters we additionally build three alternative group-wise splits of
-Domain 1 with the same procedure and retrain YOLOv12n+FSE on each. Group-wise splitting follows
-recent held-out and leakage-audited benchmark practice in this area~\cite{raisi2026array,aquatax2026}.
-
-Beyond environment and acquisition platform, the two domains differ on four measured dimensions:
-target size, target density, image brightness, and image resolution (Table~\ref{tab:domains}).
-Domain 2 has smaller and more numerous targets, higher brightness and contrast, and about 1.6 to
-2.5 times the resolution. These covariates, together with the medium and the platform, determine how
-a fixed operator lands in each domain, so the cross-environment comparison in
-Section~\ref{sec:results} must be read with them in mind.
-
-\input{tables/tab_domains}
+Splits are made by video group, not by frame. The benchmark contains 264 video groups (filename
+prefix \texttt{vid\_XXXXXX}); a group is assigned whole to train, validation or test, so that
+near-duplicate frames of one clip cannot appear on both sides of the boundary. This is the split
+used for all main results; no group crosses a split, and group identifiers and the group-to-split
+assignment are released. To measure how much the split itself matters we additionally build three
+alternative group-wise splits with the same procedure and retrain YOLOv12n+FSE on each. Group-wise
+splitting follows recent held-out and leakage-audited benchmark practice in this
+area~\cite{raisi2026array,aquatax2026}.
 
 \subsection{Degradation operators}
 
 Five image-level operators are applied to the \emph{test} images only, at three severity levels,
 giving 15 conditions. The names denote image-space perturbations, not physical simulations of
-underwater weather or of the water column; the same operator is applied to both domains. Labels
-are untouched; for the downscale operator the detector's 640 px input resamples the image, so
-the object occupies fewer pixels without a change in input resolution.
-Table~\ref{tab:operators} lists the parameters. Operators are deterministic given the image and
-level, and the same generated files are used for every checkpoint, which makes conditions
-comparable across models without re-generation noise.
+underwater weather or of the water column. Labels are untouched; for the downscale operator the
+detector's 640 px input resamples the image, so the object occupies fewer pixels without a change
+in input resolution. Table~\ref{tab:operators} lists the parameters. Operators are deterministic
+given the image and level, and the same generated files are used for every checkpoint, which makes
+conditions comparable across models without re-generation noise.
 
 \input{tables/tab_operators}
 
@@ -53,7 +40,7 @@ YOLOv11n~\cite{ultralytics2024yolo11}, YOLOv12n~\cite{tian2025yolov12}, and
 RT-DETR-l~\cite{zhao2024rtdetr} from COCO-pretrained weights under one recipe: 640\,px input, batch 16,
 150 epochs, no early stopping, default augmentation. RT-DETR uses 100 epochs, the value its
 reference implementation recommends. All runs use a single Apple M-series GPU. Each run has a
-fixed seed; the degradation, box-level and cross-environment tables use the seed-0 checkpoint for
+fixed seed; the degradation, box-level and threshold tables use the seed-0 checkpoint for
 replicated architectures, while Section~\ref{sec:results} reports the spread across seeds.
 
 One additional checkpoint augments YOLOv12n with a frequency-spatial enhancement (FSE) module in
@@ -70,12 +57,12 @@ mAP50-95 at the default confidence sweep. For summary we use mean performance un
 RR\,=\,mPC\,/\,mAP50$_{\text{clean}}$, following the corruption-robustness
 convention~\cite{hendrycks2019imagenetc}.
 
-Because the two domains have very different clean baselines, a relative drop confounds the
+Because clean mAP50 differs across architectures (0.427--0.448), a relative drop confounds the
 degradation with the baseline. We therefore report each degradation two ways: the absolute drop
 $\Delta$mAP50 = mAP50$_{\text{clean}} - $ mAP50$_{\text{degraded}}$, which is comparable across
-domains, and the relative drop $\Delta$mAP50 $/$ mAP50$_{\text{clean}}$, which is the conventional
-but baseline-dependent form. The cross-environment analysis treats the absolute drop as primary and
-quotes the relative drop only where the magnitude differs (Section~\ref{sec:results}).
+architectures and conditions, and the relative drop $\Delta$mAP50 $/$ mAP50$_{\text{clean}}$, which
+is the conventional but baseline-dependent form. The analysis treats the absolute drop as primary
+and quotes the relative drop only where the magnitude differs.
 
 \subsection{Box-level decomposition}
 

@@ -1,4 +1,4 @@
-"""Generate Fig 1, 2, 4 from runs/deg CSVs. Vector PDF, paper-ready."""
+"""Generate Fig 1 and 2 from runs/deg CSVs. Vector PDF, paper-ready."""
 import csv
 import glob
 from pathlib import Path
@@ -148,39 +148,7 @@ def fig2():
     plt.close(fig)
     print("wrote", p)
 
-def fig4(m):
-    pairs = [("y8n_s0", "turbid_y8n", "YOLOv8n"),
-             ("y11n_s0", "turbid_y11n", "YOLOv11n"),
-             ("y12n_vanilla", "tb_s0", "YOLOv12n")]
-    fig, axes = plt.subplots(1, 3, figsize=(9.0, 2.9), sharey=True)
-    x = np.arange(len(CONDS))
-    w = 0.36
-    for ax, (a, b, name) in zip(axes, pairs):
-        ca = m[a]["clean"]
-        cb = m[b]["clean"]
-        da = [ca - m[a][c + "_l3"] for c in CONDS]
-        db = [cb - m[b][c + "_l3"] for c in CONDS]
-        ax.bar(x - w / 2, da, w, label="Domain 1 (underwater ROV)", color="#4c72b0")
-        ax.bar(x + w / 2, db, w, label="Domain 2 (turbid surface)", color="#dd8452")
-        ax.set_xticks(x)
-        ax.set_xticklabels([LABEL[c] for c in CONDS], rotation=20, ha="right")
-        ax.set_title(name)
-        ax.axhline(0, color="k", lw=0.6)
-        ax.grid(axis="y", alpha=0.25, lw=0.5)
-    axes[0].set_ylabel("absolute mAP50 drop (clean minus L3)")
-    handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, -0.20),
-               ncol=2, frameon=False)
-    fig.tight_layout()
-    p = OUT / "fig4_crossdomain.pdf"
-    fig.savefig(p, bbox_inches="tight")
-    fig.savefig(OUT / "fig4_crossdomain.png", dpi=160, bbox_inches="tight")
-    plt.close(fig)
-    print("wrote", p)
-
-
 if __name__ == "__main__":
     M = load_matrices()
     fig1(M)
     fig2()
-    fig4(M)

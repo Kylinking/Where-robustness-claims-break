@@ -1,9 +1,9 @@
 \section{Introduction}
 \label{sec:intro}
 
-Aquatic debris is now monitored with small object detectors running on remotely operated vehicles
+Aquatic debris is monitored with small object detectors running on remotely operated vehicles
 (ROVs), drones, fixed cameras, and surface vehicles. Because these deployments happen in different
-environments, the literature asks whether a detector is \emph{robust}: robust to low light, to
+environments, studies ask whether a detector is \emph{robust}: robust to low light, to
 specular highlights, to scattering, to turbidity, to small targets. A common answer is a table of mAP50 values, one
 row per condition. Recent waterborne evaluations have widened this protocol to more datasets and
 many corruption types~\cite{wang2024cai,degaware2026}, and have begun to repeat runs~\cite{wang2024cai}. Two things that
@@ -30,19 +30,19 @@ five controlled degradation operators at three levels of severity, evaluate ever
 the same fixed test images, and report both mAP50 and a box-level miss/false-alarm decomposition
 with bootstrap intervals and paired tests.
 
-The results show three ways in which an mAP50 table can mislead.
+Three findings follow.
 
 \begin{enumerate}
-  \item Degradation has a direction, and mAP50 hides it. In the underwater domain, night lowers mAP50 the most and does so mainly by raising the miss rate, from about 0.50 to 0.80--0.89 across the four base YOLO checkpoints, with smaller false-alarm increases. Reflection ranks second among those checkpoints in mAP50 terms but is qualitatively different: it raises the miss rate by 0.13--0.15 and the false-alarm rate by 0.24--0.26 at the same time, on all four, with intervals excluding zero.
+  \item Degradation has a direction, and mAP50 hides it. In this underwater benchmark, night lowers mAP50 the most and does so mainly by raising the miss rate, from about 0.50 to 0.80--0.89 across the four base YOLO checkpoints, with smaller false-alarm increases. Reflection ranks second among those checkpoints in mAP50 terms but is qualitatively different: it raises the miss rate by 0.13--0.15 and the false-alarm rate by 0.24--0.26 at the same time, on all four, with intervals excluding zero.
   \item Seed and split variance can exceed the between-model effect. Seed noise is architecture-dependent: standard deviations of clean mAP50 span 0.004 to 0.021 across the five replicated architectures. The two-seed spans of YOLOv10n (0.032) and YOLOv11n (0.041) both exceed the 0.021 window of architecture means. Four group-wise splits of YOLOv12n+FSE span 0.373 to 0.574 (SD 0.077), wider than the seed spread of every replicated architecture.
-  \item The operating point is not neutral. At a fixed threshold of 0.25, RT-DETR has the lowest miss rate but the highest false-alarm rate; at each model's F1-optimal threshold its false-alarm rate falls while its miss advantage narrows but remains. The gating module does not improve clean accuracy or robustness once seeds are replicated.
+  \item The operating point is not neutral. At a fixed threshold of 0.25, RT-DETR-l has the lowest miss rate but the highest false-alarm rate; at each model's F1-optimal threshold its false-alarm rate falls while its miss advantage narrows but remains. The gating module does not improve clean accuracy or robustness once seeds are replicated.
 \end{enumerate}
 
-A ranking learned from one split or one run is not evidence that the same ordering holds under
+A ranking observed on one split or one run is not evidence that the same ordering holds under
 another split or another underwater collection, and a benchmark that reports only mAP50 cannot
-tell an operator that blinds the detector from one that makes it hallucinate. Both gaps are cheap
-to close: our evaluation adds one inference pass per condition over what a standard mAP50 table
-already costs.
+tell an operator that blinds the detector from one that makes it hallucinate. Both gaps can be
+closed at modest cost: our evaluation adds one inference pass per condition over what a standard
+mAP50 table already costs.
 
 \input{tables/tab_neighbours}
 

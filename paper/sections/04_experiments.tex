@@ -7,7 +7,7 @@ Table~\ref{tab:clean} reports the clean test results, with replicated architectu
 over runs. Six architectures (four base YOLO models, one FSE variant and one transformer-based
 detector) land inside a window of 0.021 mAP50, from 0.427 to 0.448. Five of the six detectors have two or
 three training runs; RT-DETR-l is a single run. Precision varies more than mAP50 does, from 0.512
-to 0.574, which already hints that the models differ in where they set their operating point,
+to 0.574, which suggests that the models differ in where they set their operating point,
 not in how well they rank detections.
 
 \input{tables/tab_clean}
@@ -23,15 +23,15 @@ YOLOv11n both exceed the 0.021 window spanned by the six architecture means. A s
 architecture can misstate the seed spread by a factor of five (0.004 versus 0.021); five
 architectures are needed to see the range.
 
-The practical consequence is narrow but sharp. Two seeds are not enough to resolve pairwise
+The practical consequence is limited but clear. Two seeds are not enough to resolve pairwise
 claims involving YOLOv10n or YOLOv11n; their spans exceed the between-architecture window.
 YOLOv12n moves by 0.035 across its three seeds, also wider than the between-architecture window,
 so the ordering of the middle four architectures is not resolved by the runs we have.
 
-Split-to-split spread dominates both for the one architecture we could retrain. Evaluating
-YOLOv12n+FSE on its own test split for four group-wise splits gives 0.373, 0.445, 0.527 and
-0.574 (mean 0.480, SD 0.077), twenty times the smallest seed SD and four times the largest. This
-spread includes both training-set and test-set composition and is measured only for
+For the one architecture we could retrain, split-to-split spread is larger than both seed and
+architecture spread. Evaluating YOLOv12n+FSE on its own test split for four group-wise splits gives
+0.373, 0.445, 0.527 and 0.574 (mean 0.480, SD 0.077), twenty times the smallest seed SD and four
+times the largest. This spread includes both training-set and test-set composition and is measured only for
 YOLOv12n+FSE; it is larger than the seed spread of the five replicated architectures, but it is
 not a benchmark-wide variance component (Fig.~\ref{fig:variance}).
 
@@ -70,8 +70,8 @@ it interacts with the architecture.
 
 \subsection{Where the error goes}
 
-Table~\ref{tab:box} and Fig.~\ref{fig:prspace} are the core of the paper. At a fixed threshold of
-0.25, night lowers mAP50 mainly by pushing the system toward misses: the miss rate rises from about
+Table~\ref{tab:box} and Fig.~\ref{fig:prspace} carry the main box-level evidence. At a fixed threshold of
+0.25, night lowers mAP50 mainly through misses: the miss rate rises from about
 0.50 to 0.80--0.89 on the four base YOLO checkpoints, with paired bootstrap intervals far from zero
 (Table~\ref{tab:ci}). The false-alarm point estimates also rise on all four base checkpoints;
 three of the four bootstrap intervals exclude zero, and all four rises are smaller than under
@@ -79,16 +79,16 @@ reflection.
 
 Reflection is different in kind. It raises the miss rate by 0.13 to 0.15 and the false-alarm rate by
 0.24 to 0.26 simultaneously, on all four base YOLO checkpoints, both intervals excluding zero
-(Table~\ref{tab:ci}). The detector
-becomes both blinder and noisier. No mAP50 column distinguishes this from a condition that only
-blinds; the two failure modes cancel in the aggregate.
+(Table~\ref{tab:ci}). The detector misses more and raises more false alarms. No mAP50 column
+distinguishes this from a condition that only blinds; the two failure modes offset each other in
+mAP50.
 
 Turbidity raises both miss and false-alarm rates by small amounts; its miss increase is the
 smallest among the five operators on the four base YOLO checkpoints (0.04 to 0.08), and its
 false-alarm increase is not larger than its miss increase for YOLOv11n or YOLOv12n. Small-object
 degradation mainly adds misses; its false-alarm point estimates fall on three of the four base
-checkpoints, with intervals excluding zero on two (YOLOv8n and YOLOv12n), which is the signature
-of a detector that has become conservative, not confused.
+checkpoints, with intervals excluding zero on two (YOLOv8n and YOLOv12n), which is consistent with
+a detector that has become more conservative, not more confused.
 
 \input{tables/tab_box}
 

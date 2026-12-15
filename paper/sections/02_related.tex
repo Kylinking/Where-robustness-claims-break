@@ -4,9 +4,8 @@
 \paragraph{Aquatic litter detection.} Many detectors for floating debris are built on the YOLO
 family~\cite{redmon2016yolo}; a recent comparative study on the surface FloW-Img benchmark also evaluates Faster
 R-CNN and RT-DETR, together with four ensemble strategies~\cite{sumon2026floating}. Reported
-systems differ mainly in dataset construction and in the
-training adaptations used for small targets, which is why benchmarks such as SeaTrashVid matter
-more than individual method papers: the field agrees on what to detect, less on how to test.
+systems differ mainly in dataset construction and in the training adaptations used for small
+targets. Benchmarks such as SeaTrashVid therefore matter for comparing them.
 Raisi~\cite{raisi2026array} makes the held-out part explicit: seven open-vocabulary detectors are tuned
 on 29 development videos and tested on 75 videos from source groups not seen in development, with
 a source-group bootstrap for uncertainty. Rankings change on the held-out groups: OWLv2 leads on

@@ -4,9 +4,9 @@
 A synthetic operator has no intrinsic severity; its effect depends on what it removes relative to
 what the detector needs. The underwater ROV images are dark and low-contrast, so a bright ellipse
 blended over a target changes the local edge more than a global contrast or scale change does.
-The operators also fail in different directions: night mainly raises misses, reflection raises
-both misses and false alarms, turbidity raises both by small amounts, with the smallest miss
-increase, and small-object degradation mainly raises misses. Among the four base YOLO checkpoints,
+The error shifts differ by operator: night mainly raises misses; reflection raises both misses and
+false alarms; turbidity moves both rates slightly, with the smallest miss increase; and
+small-object degradation mainly raises misses. Among the four base YOLO checkpoints,
 the ordering is stable: night is worst and reflection second. RT-DETR-l still loses only 23 percent
 to reflection, less than half of what any base checkpoint loses, while losing 79 percent to night;
 FSE also puts rain/fog second. Condition severity is therefore not a property of the condition
@@ -24,30 +24,29 @@ Raisi et al.~\cite{raisi2026array} report that detector rankings measured on dev
 held-out source groups. The perturbation there is new video sources, not a controlled operator,
 but it supports the same caution about treating a single-set ranking as evidence that transfers.
 
-Our variance checks point to three things a robustness table should carry. It should state the
-number of seeds and a seed-variance estimate for at least the model the conclusions centre on;
-without that, a 0.03 gap is unreadable. It should report a box-level decomposition at a declared
-operating point, because mAP50 cannot distinguish an operator that silences the detector from one
-that makes it hallucinate, and the difference determines whether a deployment needs a more
-sensitive threshold or a stricter one. It should also name the benchmark, split and operating
-threshold at which the ordering was measured, as a condition of validity rather than a setup
-detail.
+Our variance checks make three reporting choices concrete. A seed count and a seed-variance
+estimate are needed for at least the model the conclusions centre on; without them, a 0.03 gap is
+unreadable. A box-level decomposition at a declared operating point is also needed, because mAP50
+cannot distinguish an operator that silences the detector from one that makes it hallucinate, and
+the difference determines whether a deployment needs a more sensitive threshold or a stricter one.
+Finally, the benchmark, split and operating threshold at which the ordering was measured belong
+in the table, not only in the setup.
 
 Every additional metric on a fixed set of runs comes from the same inference pass: the box-level
 counts are obtained while mAP is computed. The expensive parts are seeds and splits, not metrics.
-A paper can therefore afford the decomposition long before it can afford replication, which is a
-useful ordering for a field with limited compute.
+A study can therefore afford the decomposition long before it can afford replication, which is a
+useful order of work when compute is limited.
 
 The degradations are synthetic and their parameters were chosen by us; a real camera at night
 differs from a gamma-and-noise simulation in ways we do not measure. The benchmark is
 single-class. The split-to-split spread is measured only for YOLOv12n+FSE, and each alternative
 split changes both the training and the test set; it is not a benchmark-wide variance component.
-The fixed confidence threshold of 0.25 is not equally calibrated across architectures: RT-DETR
+The fixed confidence threshold of 0.25 is not equally calibrated across architectures: RT-DETR-l
 emits more boxes than a YOLO head at the same threshold, which inflates its false-alarm rate
 relative to the others. Table~\ref{tab:f1} recomputes the clean operating point at each model's
-F1-optimal threshold: RT-DETR's false-alarm rate falls from 0.602 to 0.417, while its miss rate
+F1-optimal threshold: RT-DETR-l's false-alarm rate falls from 0.602 to 0.417, while its miss rate
 rises from 0.422 to 0.518. The miss advantage over the four base YOLO checkpoints narrows from
-0.08--0.11 to 0.009--0.059, but RT-DETR still has the lowest miss rate; its false-alarm rate
+0.08--0.11 to 0.009--0.059, but RT-DETR-l still has the lowest miss rate; its false-alarm rate
 remains above YOLOv12n and YOLOv12n+FSE. Recalibration narrows its operating-point difference; it
 does not reverse the miss ranking.
 
@@ -56,6 +55,6 @@ second environment because its public release provides no source-video identifie
 filename-prefix split we could construct allowed near-duplicate frames to cross the
 train/validation/test boundary. Without a source-group mapping or a validated near-duplicate
 grouping, its results would not support the cross-environment claims this paper would need. The
-exploratory artifacts are retained in the repository, but they are not used here. The claims in
-this paper are therefore about one underwater benchmark; whether the ordering transfers to other
+exploratory artifacts are retained in the repository, but they are not used here. The claims
+here are therefore about one underwater benchmark; whether the ordering transfers to other
 underwater collections or to surface environments is untested.

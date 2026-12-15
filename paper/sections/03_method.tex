@@ -38,7 +38,7 @@ conditions comparable across models without re-generation noise.
 We train YOLOv8n~\cite{jocher2023yolov8}, YOLOv10n~\cite{wang2024yolov10},
 YOLOv11n~\cite{ultralytics2024yolo11}, YOLOv12n~\cite{tian2025yolov12}, and
 RT-DETR-l~\cite{zhao2024rtdetr} from COCO-pretrained weights under one recipe: 640\,px input, batch 16,
-150 epochs, no early stopping, default augmentation. RT-DETR uses 100 epochs, the value its
+150 epochs, no early stopping, default augmentation. RT-DETR-l uses 100 epochs, the value its
 reference implementation recommends. All runs use a single Apple M-series GPU. Each run has a
 fixed seed; the degradation, box-level and threshold tables use the seed-0 checkpoint for
 replicated architectures, while Section~\ref{sec:results} reports the spread across seeds.
@@ -76,7 +76,7 @@ and report the two rates in Equation~\ref{eq:boxrates}:
 \end{equation}
 In Equation~\ref{eq:boxrates}, the first quantity is the fraction of real debris the system does
 not report; the second is the fraction of reported boxes that are wrong. A detector can trade one
-for the other without changing mAP50 much, which is exactly the case we observe.
+for the other without changing mAP50 much, as we observe here.
 
 \subsection{Statistics}
 

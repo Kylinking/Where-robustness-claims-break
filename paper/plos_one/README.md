@@ -5,7 +5,7 @@ Target: **PLOS ONE**, Research Article. Decision date: 2026-12-15.
 ## Why PLOS ONE
 
 - No page or figure limit; the paper is a 12-page main text plus a 2-page S1 Appendix, with four
-  figures and eight main tables.
+  figures and eight tables (five main, three in S1).
 - PLOS ONE's criteria explicitly ask for technical soundness, appropriate controls and
   replication, and state that negative and zero results are considered. This paper closes off a
   ranking claim with a pre-specified protocol, five replicated architectures and paired bootstrap
@@ -13,13 +13,17 @@ Target: **PLOS ONE**, Research Article. Decision date: 2026-12-15.
 - PLOS ONE uses numbered Vancouver references and the supplied `plos2025.bst`; the manuscript
   already uses numeric citations.
 
+## Cross-references
+
+The main text has no appendix. S1 tables are numbered 1--3 (full matrix, threshold table, paired CIs); main-text references to them render as S1 Table 2 and S1 Table 3. `build.py` rewrites `tab:f1` and `tab:ci` accordingly and fails on unresolved labels.
+
 ## Files
 
 - `manuscript.tex`, `manuscript.pdf`: single-file PLOS main text with line numbers. Figures are
   **captions only** in this PDF, as PLOS requires figures to be uploaded separately. The main
   file contains no appendix; the Supporting Information caption points to S1 Appendix.
-- `S1_Appendix.tex`, `S1_Appendix.pdf`: the four appendices (full matrix, reproducibility,
-  threshold sensitivity, paired CIs) as Supporting Information, with their tables and citations.
+- `S1_Appendix.tex`, `S1_Appendix.pdf`: the two appendices (full matrix; reproducibility, including
+  threshold sensitivity and paired CIs) as Supporting Information, with their tables and citations.
 - `figures/Fig1.tif` ... `figures/Fig4.tif`: separate figure files. Order: Fig 1 condition curves,
   Fig 2 miss/false-alarm trajectories, Fig 3 variance, Fig 4 level-3 examples.
 - `cover_letter.pdf` and `cover_letter.docx`.
@@ -58,7 +62,7 @@ because PLOS forbids embedded figures and `\input` in the submission `.tex`.
 - Code availability: same repository; `make reproduce` regenerates tables and Figures 1--3, Fig. 4
   from its released predictions and source images, and the split checks.
 - Figures: four separate TIFFs; do not upload the manuscript PDF with figures embedded.
-- Appendices A--D are uploaded as `S1_Appendix.pdf`; `manuscript.pdf` contains only the
+- Appendices A--B are uploaded as `S1_Appendix.pdf`; `manuscript.pdf` contains only the
   Supporting Information caption, not the appendix body.
 
 ## Open items before pressing submit

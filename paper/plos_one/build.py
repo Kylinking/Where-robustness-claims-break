@@ -46,6 +46,15 @@ def abstract_text():
     return s
 
 
+def check_refs(text, where):
+    """Fail the build if any local reference has no label in the same document."""
+    labels = set(re.findall(r"\\label\{([^}]+)\}", text))
+    refs = set(re.findall(r"\\(?:ref|eqref)\{([^}]+)\}", text))
+    missing = sorted(refs - labels)
+    if missing:
+        raise SystemExit("unresolved references in %s: %s" % (where, ", ".join(missing)))
+
+
 SI_PREAMBLE = r"""\documentclass[11pt]{article}
 \usepackage[margin=2.2cm]{geometry}
 \usepackage{booktabs}
@@ -66,6 +75,11 @@ def main():
     main_text = "\n\n".join(body)
     # The PLOS main file carries no appendix; its data statement points to S1 Appendix.
     main_text = main_text.replace("Appendix~\\ref{app:reproducibility}", "S1 Appendix")
+    # The S1 tables keep their own numbering: Table 1=tab:full, Table 2=tab:f1,
+    # Table 3=tab:ci. Rewrite main-text references to those tables before compiling.
+    main_text = main_text.replace("Table~\\ref{tab:f1}", "S1 Table 2")
+    main_text = main_text.replace("Table~\\ref{tab:ci}", "S1 Table 3")
+    check_refs(main_text, "PLOS main manuscript")
 
     title = ("Where robustness claims break: a box-level evaluation of "
              "aquatic debris detectors under controlled image degradation")
@@ -121,6 +135,7 @@ Full degradation matrix, group and split provenance, threshold sensitivity, and 
 
     app = (PAPER / "sections" / "90_appendix.tex").read_text().strip()
     app_body = si_tables(transform_section(app, numbered=True))
+    check_refs(app_body, "S1 Appendix")
     si = [
         SI_PREAMBLE.rstrip(),
         "",

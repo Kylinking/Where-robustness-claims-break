@@ -91,7 +91,7 @@ cd plos_one && tectonic -X compile S1_Appendix.tex
 ```
 
 The main submission PDF keeps figure captions but no graphics; `plos_one/figures/Fig1.tif` to
-`Fig4.tif` are uploaded separately. Appendices A--D are in `plos_one/S1_Appendix.pdf`, with
+`Fig4.tif` are uploaded separately. Appendices A--B are in `plos_one/S1_Appendix.pdf`, with
 their caption in the main manuscript. See `plos_one/README.md`.
 
 ## Status of each claim

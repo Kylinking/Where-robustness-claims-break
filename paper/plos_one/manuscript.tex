@@ -328,7 +328,7 @@ Confidence intervals for paired changes in box-level rates come from 2{,}000 boo
 of the test images, drawn once and reused across conditions so that differences between conditions
 are paired on the same images~\cite{efron1993bootstrap}. A paired difference is called significant
 when its 95\% interval excludes zero. The RNG seed is fixed at 20260729 for the resampling.
-Bootstrap intervals for these paired changes are reported in Table~\ref{tab:ci}; for mAP we report
+Bootstrap intervals for these paired changes are reported in S1 Table 3; for mAP we report
 the seed standard deviation where several runs exist and treat single-run values as point
 estimates.
 
@@ -450,13 +450,13 @@ RT-DETR-l & 0.427 & 0.327 & 0.091 & 0.322 & 0.398 & 0.345 & 0.353 & 0.825 \\
 Table~\ref{tab:box} and Fig.~\ref{fig:prspace} carry the main box-level evidence. At a fixed threshold of
 0.25, night lowers mAP50 mainly through misses: the miss rate rises from about
 0.50 to 0.80--0.89 on the four base YOLO checkpoints, with paired bootstrap intervals far from zero
-(Table~\ref{tab:ci}). The false-alarm point estimates also rise on all four base checkpoints;
+(S1 Table 3). The false-alarm point estimates also rise on all four base checkpoints;
 three of the four bootstrap intervals exclude zero, and all four rises are smaller than under
 reflection.
 
 Reflection is different in kind. It raises the miss rate by 0.13 to 0.15 and the false-alarm rate by
 0.24 to 0.26 simultaneously, on all four base YOLO checkpoints, both intervals excluding zero
-(Table~\ref{tab:ci}). The detector misses more and raises more false alarms. No mAP50 column
+(S1 Table 3). The detector misses more and raises more false alarms. No mAP50 column
 distinguishes this from a condition that only blinds; the two failure modes offset each other in
 mAP50.
 
@@ -568,7 +568,7 @@ single-class. The split-to-split spread is measured only for YOLOv12n+FSE, and e
 split changes both the training and the test set; it is not a benchmark-wide variance component.
 The fixed confidence threshold of 0.25 is not equally calibrated across architectures: RT-DETR-l
 emits more boxes than a YOLO head at the same threshold, which inflates its false-alarm rate
-relative to the others. Table~\ref{tab:f1} recomputes the clean operating point at each model's
+relative to the others. S1 Table 2 recomputes the clean operating point at each model's
 F1-optimal threshold: RT-DETR-l's false-alarm rate falls from 0.602 to 0.417, while its miss rate
 rises from 0.422 to 0.518. The miss advantage over the four base YOLO checkpoints narrows from
 0.08--0.11 to 0.009--0.059, but RT-DETR-l still has the lowest miss rate; its false-alarm rate

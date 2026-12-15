@@ -157,6 +157,7 @@ Degradation-aware~\cite{degaware2026} & maritime objects & 6 ops $\times$ 5 lv. 
 Wang et al.~\cite{wang2024cai} & ASV detection & 15 corruptions $\times$ 5 lv. & 5 & no & 3 datasets, 10 model instances; 5 runs averaged, no spread; relative mAP; ASV task \\
 Raisi~\cite{raisi2026array} & floating debris video & none (real scene tags) & student: 2 & no & open-vocabulary; held-out source groups; 7 detectors; operational P/R + FA; no controlled degradation; no seed spread \\
 He et al.~\cite{he2026lightweight} & underwater debris & brightness, contrast (test-time) & 3 & no & one detector family; group-disjoint holdout; 3-seed mean $\pm$ SD; TrashCan test; no split variance \\
+Xie et al.~\cite{xie2026gbs} & floating garbage (USV) & simulated rain, occlusion & n.r. & n.r. & one detector family; GBS-YOLO; simulated weather/occlusion test sets; our focus is seed/split spread and box-level direction \\
 \midrule
 This work & underwater ROV & 5 ops $\times$ 3 lv. & 1--3 seeds & yes & one environment, seed and split variance, per-condition box split \\
 \bottomrule
@@ -189,8 +190,11 @@ targets open-vocabulary video under real source shift, not controlled image degr
 leakage-audited benchmark similarly releases per-image predictions, split files and bootstrap
 scripts~\cite{aquatax2026}. A recent method paper incorporates water-aware design into a YOLOv13
 detector for floating plastic debris~\cite{liu2026wateraware}; it is complementary to a
-multi-detector protocol evaluation. Our group-wise split and bootstrap follow the held-out line;
-we add a controlled degradation axis and per-condition error rates.
+multi-detector protocol evaluation. A 2026 floating-garbage detector for unmanned surface vehicles
+adds attention, feature fusion and pruning, and reports AP50 gains on simulated rain and occlusion
+test sets~\cite{xie2026gbs}; it is a single-detector system, while our focus is the spread across
+seeds and splits and the miss/false-alarm direction. Our group-wise split and bootstrap follow the
+held-out line; we add a controlled degradation axis and per-condition error rates.
 
 \paragraph{Robustness under image degradation.} The corruption-robustness protocol of
 Hendrycks and Dietterich~\cite{hendrycks2019imagenetc} fixed a vocabulary that the detection
@@ -211,8 +215,8 @@ runs. Whether their consistency result extends to task-specific degradations and
 environments is one of the questions we test.
 
 \paragraph{Evaluation variance.} Training-seed variance in object detection is large enough to
-reorder small models, and split variance from group-wise partitioning is larger still. Neither is
-usually reported. Wang et al.~\cite{wang2024cai} average five training runs, and Raisi's main
+reorder small models, and split variance from group-wise partitioning is larger still. Both are
+often unreported. Wang et al.~\cite{wang2024cai} average five training runs, and Raisi's main
 student comparison averages two seeds~\cite{raisi2026array}; neither reports the spread. A 2026
 underwater method study reports three-seed mean $\pm$ SD on an audited group-disjoint holdout
 and a TrashCan cross-dataset test, but for one detector family and without split variance or a
@@ -406,10 +410,12 @@ mAP50 falls to 0.09--0.18, a relative loss of 59 to 79 percent. Reflection remov
 rain/fog 16 to 50 percent, turbidity between a 22 percent loss and a 5 percent gain, and small-object
 degradation 10 to 26 percent.
 
-The ordering is stable across architectures with one instructive exception: RT-DETR-l loses only
-23 percent to reflection, less than half of what any of the four base YOLO checkpoints loses, while losing 79 percent
-to night, more than any of them. Condition severity is therefore not a property of the condition
-alone; it interacts with the architecture.
+Among the four base YOLO checkpoints, the ordering is stable: night is worst and reflection is
+second. FSE and RT-DETR-l deviate. For FSE, rain/fog is second (39 percent versus 37 percent for
+reflection); for RT-DETR-l, rain/fog is also second (25 percent versus 23 percent), although it
+still loses only 23 percent to reflection, less than half of what any base checkpoint loses, while
+losing 79 percent to night. Condition severity is therefore not a property of the condition alone;
+it interacts with the architecture.
 
 % auto-generated
 \begin{table}[t]
@@ -445,8 +451,9 @@ RT-DETR-l & 0.427 & 0.327 & 0.091 & 0.322 & 0.398 & 0.345 & 0.353 & 0.825 \\
 Table~\ref{tab:box} and Fig.~\ref{fig:prspace} are the core of the paper. At a fixed threshold of
 0.25, night lowers mAP50 mainly by pushing the system toward misses: the miss rate rises from about
 0.50 to 0.80--0.89 on the four base YOLO checkpoints, with paired bootstrap intervals far from zero
-(Table~\ref{tab:ci}). False-alarm rates also rise for three of the four base checkpoints, but by
-less than under reflection.
+(Table~\ref{tab:ci}). The false-alarm point estimates also rise on all four base checkpoints;
+three of the four bootstrap intervals exclude zero, and all four rises are smaller than under
+reflection.
 
 Reflection is different in kind. It raises the miss rate by 0.13 to 0.15 and the false-alarm rate by
 0.24 to 0.26 simultaneously, on all four base YOLO checkpoints, both intervals excluding zero
@@ -454,10 +461,12 @@ Reflection is different in kind. It raises the miss rate by 0.13 to 0.15 and the
 becomes both blinder and noisier. No mAP50 column distinguishes this from a condition that only
 blinds; the two failure modes cancel in the aggregate.
 
-Turbidity and small-object degradation are directional. Turbidity mainly adds false alarms, with the
-smallest miss-rate increase of the five operators (0.04 to 0.08). Small-object degradation mainly
-adds misses and slightly reduces false alarms on two of the four base YOLO checkpoints, which is the signature of a
-detector that has become conservative, not confused.
+Turbidity raises both miss and false-alarm rates by small amounts; its miss increase is the
+smallest among the five operators on the four base YOLO checkpoints (0.04 to 0.08), and its
+false-alarm increase is not larger than its miss increase for YOLOv11n or YOLOv12n. Small-object
+degradation mainly adds misses; its false-alarm point estimates fall on three of the four base
+checkpoints, with intervals excluding zero on two (YOLOv8n and YOLOv12n), which is the signature
+of a detector that has become conservative, not confused.
 
 % auto-generated
 \begin{table*}[t]
@@ -522,19 +531,21 @@ A synthetic operator has no intrinsic severity; its effect depends on what it re
 what the detector needs. The underwater ROV images are dark and low-contrast, so a bright ellipse
 blended over a target changes the local edge more than a global contrast or scale change does.
 The operators also fail in different directions: night mainly raises misses, reflection raises
-both misses and false alarms, turbidity mainly raises false alarms, and small-object degradation
-mainly raises misses. The ordering is stable across architectures with one instructive exception:
-RT-DETR-l loses only 23 percent to reflection, less than half of what any of the four base YOLO
-checkpoints loses, while losing 79 percent to night, more than any of them. Condition severity is
-therefore not a property of the condition alone; it interacts with the architecture.
+both misses and false alarms, turbidity raises both by small amounts with the smallest miss
+increase, and small-object degradation mainly raises misses. Among the four base YOLO checkpoints,
+the ordering is stable: night is worst and reflection second. RT-DETR-l still loses only 23 percent
+to reflection, less than half of what any base checkpoint loses, while losing 79 percent to night;
+FSE also puts rain/fog second. Condition severity is therefore not a property of the condition
+alone; it interacts with the architecture.
 
 Wang et al.~\cite{wang2024cai} report that corruption susceptibility is similar across their
 models and datasets. Their comparison uses fifteen generic ImageNet-C corruptions, three maritime
-datasets and a relative mAP preservation rate; ours uses five task-specific operators and one
-underwater ROV benchmark, and reports absolute and relative changes separately. In our benchmark,
-the absolute ranking and the relative ranking do not always agree: night is worst in absolute
-terms, while its relative loss is inflated or reduced by each architecture's clean baseline. We
-therefore report absolute drops as primary and treat RR as a descriptive ratio. Raisi et
+  datasets and a relative mAP preservation rate; ours uses five task-specific operators and one
+  underwater ROV benchmark, and reports absolute and relative changes separately. Within one
+  model, relative loss is the absolute loss divided by that model's clean mAP50; the denominator is
+  the same for all five conditions, so the absolute and relative rankings are identical. Across
+  models, the clean baselines differ, so RR changes the size of gaps but not the within-model
+  ordering. We therefore report absolute drops as primary and treat RR as a descriptive ratio. Raisi et
 al.~\cite{raisi2026array} report that detector rankings measured on development videos change on
 held-out source groups. The perturbation there is new video sources, not a controlled operator,
 but it supports the same caution about treating a single-set ranking as evidence that transfers.

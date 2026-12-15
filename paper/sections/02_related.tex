@@ -16,8 +16,11 @@ targets open-vocabulary video under real source shift, not controlled image degr
 leakage-audited benchmark similarly releases per-image predictions, split files and bootstrap
 scripts~\cite{aquatax2026}. A recent method paper incorporates water-aware design into a YOLOv13
 detector for floating plastic debris~\cite{liu2026wateraware}; it is complementary to a
-multi-detector protocol evaluation. Our group-wise split and bootstrap follow the held-out line;
-we add a controlled degradation axis and per-condition error rates.
+multi-detector protocol evaluation. A 2026 floating-garbage detector for unmanned surface vehicles
+adds attention, feature fusion and pruning, and reports AP50 gains on simulated rain and occlusion
+test sets~\cite{xie2026gbs}; it is a single-detector system, while our focus is the spread across
+seeds and splits and the miss/false-alarm direction. Our group-wise split and bootstrap follow the
+held-out line; we add a controlled degradation axis and per-condition error rates.
 
 \paragraph{Robustness under image degradation.} The corruption-robustness protocol of
 Hendrycks and Dietterich~\cite{hendrycks2019imagenetc} fixed a vocabulary that the detection
@@ -38,8 +41,8 @@ runs. Whether their consistency result extends to task-specific degradations and
 environments is one of the questions we test.
 
 \paragraph{Evaluation variance.} Training-seed variance in object detection is large enough to
-reorder small models, and split variance from group-wise partitioning is larger still. Neither is
-usually reported. Wang et al.~\cite{wang2024cai} average five training runs, and Raisi's main
+reorder small models, and split variance from group-wise partitioning is larger still. Both are
+often unreported. Wang et al.~\cite{wang2024cai} average five training runs, and Raisi's main
 student comparison averages two seeds~\cite{raisi2026array}; neither reports the spread. A 2026
 underwater method study reports three-seed mean $\pm$ SD on an audited group-disjoint holdout
 and a TrashCan cross-dataset test, but for one detector family and without split variance or a

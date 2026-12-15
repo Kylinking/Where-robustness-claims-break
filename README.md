@@ -165,7 +165,10 @@ funding/competing wording, AI-use disclosure, reviewers).
 - Citation metadata, the TrashCan author correction, the Redmon citation, the AquaTax-4 attribution
   fix and the He et al. 2026 addition are recorded in `paper/CITATION_AUDIT.md`.
 - He et al. (2026, `Sustainability` 18(17):8986) is cited as a three-seed, group-disjoint underwater
-  method study and distinguished in Related work and Table 1.
+  method study, and Xie et al. (2026, `Journal of Hydroinformatics` 28(9):1198--1218) as a
+  floating-garbage robustness study; both are distinguished in Related work and Table 1.
+- A search snippet suggests Xie et al. also ran a dataset-repartition experiment; the full text was
+  not accessible, so that detail is not used in the paper.
 
 ## License
 

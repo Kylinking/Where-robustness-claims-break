@@ -1,6 +1,6 @@
 # Citation audit (2026-12-15)
 
-Scope: 20 bibliography entries, every citation sentence. Metadata checked
+Scope: 21 bibliography entries, every citation sentence. Metadata checked
 live against Crossref, DataCite, arXiv and the publisher pages; context checked against abstracts
 and, where needed, the article text. No training-memory bibliographies were used.
 
@@ -9,7 +9,7 @@ and, where needed, the article text. No training-memory bibliographies were used
 1. **TrashCan first author corrected.** `refs.bib` had `Hong, Junghoon`; arXiv:2007.08097 and the
    DRUM data record (10.13020/g1gx-y834) give **Jungseok Hong**. Corrected to `Hong, Jungseok`.
 2. **Uncited entry resolved.** `redmon2016yolo` was in the bibliography but never cited. Added at
-   the first mention of the YOLO family in Related work; all 20 entries are now cited.
+   the first mention of the YOLO family in Related work; all 21 entries are now cited.
 3. **AquaTax-4 companion claim removed.** The manuscript, Table 1 and README said the companion
    manuscript was under review at Journal of Hazardous Materials Advances (HAZADV-D-26-02212).
    That claim is not in the public Zenodo record (10.5281/zenodo.23023328), DataCite metadata or
@@ -24,6 +24,8 @@ and, where needed, the article text. No training-memory bibliographies were used
    "where runs are repeated, they are averaged / neither reports the spread" sentence now names
    Wang and Raisi and then differentiates He et al.
 
+6. **Xie et al. 2026 added (B version).** A 2026 *Journal of Hydroinformatics* study reports GBS-YOLO, a light-weight floating-garbage detector for unmanned surface vehicles, with simulated rain/occlusion test sets. Added to Related work and Table 1. Only the Abstract and a methods excerpt on the publisher page were accessible; the full text was blocked. A search snippet mentions a dataset-repartition experiment, but that detail is not used in the manuscript.
+
 ## Metadata checks
 
 | Entry | Source checked | Result |
@@ -34,6 +36,7 @@ and, where needed, the article text. No training-memory bibliographies were used
 | Liu et al. 2026 (ESWA) | Crossref 10.1016/j.eswa.2026.131552 | title, eight authors, vol. 313, 131552 match |
 | Sumon et al. 2026 (NC&A) | Crossref 10.1007/s00521-026-12051-w; abstract | title, ten authors, vol. 38(8), April 2026; YOLO v8--v10, Faster R-CNN, RT-DETR, four ensembles confirmed |
 | He et al. 2026 (Sustainability) | Crossref 10.3390/su18178986; MDPI public page | title, three authors, vol. 18(17), article 8986, 2026-09-02; group-disjoint holdout, three seeds, brightness/contrast test-time perturbations and TrashCan test confirmed on the public page |
+| Xie et al. 2026 (J Hydroinformatics) | Crossref 10.2166/hydro.2026.072; OpenAlex; publisher abstract/methods excerpt | title, eight authors, vol. 28(9), pp. 1198--1218, 2026-08-14; GBS-YOLO, simulated rain/occlusion test sets and AP50 gains confirmed; full text not accessible |
 | Hong et al. 2020 (TrashCan) | arXiv:2007.08097; DataCite 10.13020/g1gx-y834 | title and authors (Jungseok Hong, Michael Fulton, Junaed Sattar) match; dataset DOI resolves |
 | Roboflow trashcan v2 | export `data.yaml` and dataset page | version 2, CC BY 4.0, 7,083 images; URL known; page timed out from this network |
 | Banu and Pallavi 2026 (AquaTax-4) | DataCite 10.5281/zenodo.23023328; Zenodo page | title `aquatax4`; creators Shaziya Banu S and Pallavi G.B.; dataset release includes splits, per-image predictions, evaluation and bootstrap scripts |
@@ -74,6 +77,8 @@ and, where needed, the article text. No training-memory bibliographies were used
   no numerical values from it are used in this paper. Only its public HTML page was read, not a
   full PDF.
 
+- **Xie et al.:** the publisher abstract and a methods excerpt confirm a lightweight GBS-YOLO detector for floating garbage on USVs, with simulated rain and occlusion test sets and AP50 gains. The full text was not accessible; a search snippet mentions a dataset-repartition experiment, but that is not used in the paper. The Table 1 row leaves Repeats and Box split as n.r.
+
 ## Residual notes
 
 - The Roboflow page did not respond through the proxy on 2026-12-15; version, image count and
@@ -84,4 +89,5 @@ and, where needed, the article text. No training-memory bibliographies were used
   be listed here rather than silently rewritten.
 - The He et al. evidence is from the public MDPI page (abstract and results text); no number from
   it is used in the manuscript.
+- **Xie full text (2026-12-15 晚)**：出版商页面与 PDF 均被访问限制；只用了摘要、方法片段与 Crossref 元数据。split-sensitivity 的搜索片段仍未核实，正文不写该细节。
 - **D2 范围冻结（2026-12-15 晚）**：论文改为单域 D1 后，Turbid-floater 只在 Limitations 的排除说明中出现；D2 的数字、表格、图、r 与 2,029 前缀组不再属于论文。Zhong et al. 仍作为排除说明的引用保留。

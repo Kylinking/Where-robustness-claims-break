@@ -3,7 +3,7 @@
 Manuscript: *Where robustness claims break: a box-level evaluation of
 underwater debris detectors under controlled image degradation.*
 
-Last verified: 2026-12-15. Reading PDF: 15 pages; PLOS ONE main PDF: 11 pages plus a 2-page
+Last verified: 2026-12-15. Reading PDF: 15 pages; PLOS ONE main PDF: 12 pages plus a 2-page
 `S1_Appendix.pdf`; `make check` passes; no `\todo` remains. The paper is a single-domain
 evaluation of the underwater ROV domain derived from TrashCan. A second turbid-surface domain
 (Turbid-floater) was examined but is excluded from the paper because its public release has no
@@ -104,7 +104,7 @@ their caption in the main manuscript. See `plos_one/README.md`.
 | Degradation matrix | `matrix_*.csv` | complete; seed-0 checkpoints in the tables |
 | Box-level | `boxes/*.csv` | complete; Table 5 point estimates, Table 8 paired-change 95% CIs |
 | Threshold sensitivity | `tab_f1` | complete; Table 7, includes YOLOv12n and FSE |
-| Related-work coverage | He et al. 2026 | added as a 3-seed group-disjoint underwater study; differentiated in text and Table 1 |
+| Related-work coverage | He et al. 2026; Xie et al. 2026 | He added as a 3-seed group-disjoint underwater study; Xie added at abstract/methods level as a floating-garbage robustness study; both differentiated in text and Table 1 |
 | Module (FSE) comparison | paired seeds | complete; 3v3, reported as a negative result |
 | Figures 1--3 | PDFs present | rendered; Fig. 1 includes condition curves, Fig. 2 operating-point shifts, Fig. 3 variance |
 | Figure 4 (examples) | `fig4_examples.json` + source images | rendered; four level-3 examples, YOLOv12n vs RT-DETR-l |

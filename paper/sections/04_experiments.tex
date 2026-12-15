@@ -52,10 +52,12 @@ mAP50 falls to 0.09--0.18, a relative loss of 59 to 79 percent. Reflection remov
 rain/fog 16 to 50 percent, turbidity between a 22 percent loss and a 5 percent gain, and small-object
 degradation 10 to 26 percent.
 
-The ordering is stable across architectures with one instructive exception: RT-DETR-l loses only
-23 percent to reflection, less than half of what any of the four base YOLO checkpoints loses, while losing 79 percent
-to night, more than any of them. Condition severity is therefore not a property of the condition
-alone; it interacts with the architecture.
+Among the four base YOLO checkpoints, the ordering is stable: night is worst and reflection is
+second. FSE and RT-DETR-l deviate. For FSE, rain/fog is second (39 percent versus 37 percent for
+reflection); for RT-DETR-l, rain/fog is also second (25 percent versus 23 percent), although it
+still loses only 23 percent to reflection, less than half of what any base checkpoint loses, while
+losing 79 percent to night. Condition severity is therefore not a property of the condition alone;
+it interacts with the architecture.
 
 \input{tables/tab_deg}
 
@@ -71,8 +73,9 @@ alone; it interacts with the architecture.
 Table~\ref{tab:box} and Fig.~\ref{fig:prspace} are the core of the paper. At a fixed threshold of
 0.25, night lowers mAP50 mainly by pushing the system toward misses: the miss rate rises from about
 0.50 to 0.80--0.89 on the four base YOLO checkpoints, with paired bootstrap intervals far from zero
-(Table~\ref{tab:ci}). False-alarm rates also rise for three of the four base checkpoints, but by
-less than under reflection.
+(Table~\ref{tab:ci}). The false-alarm point estimates also rise on all four base checkpoints;
+three of the four bootstrap intervals exclude zero, and all four rises are smaller than under
+reflection.
 
 Reflection is different in kind. It raises the miss rate by 0.13 to 0.15 and the false-alarm rate by
 0.24 to 0.26 simultaneously, on all four base YOLO checkpoints, both intervals excluding zero
@@ -80,10 +83,12 @@ Reflection is different in kind. It raises the miss rate by 0.13 to 0.15 and the
 becomes both blinder and noisier. No mAP50 column distinguishes this from a condition that only
 blinds; the two failure modes cancel in the aggregate.
 
-Turbidity and small-object degradation are directional. Turbidity mainly adds false alarms, with the
-smallest miss-rate increase of the five operators (0.04 to 0.08). Small-object degradation mainly
-adds misses and slightly reduces false alarms on two of the four base YOLO checkpoints, which is the signature of a
-detector that has become conservative, not confused.
+Turbidity raises both miss and false-alarm rates by small amounts; its miss increase is the
+smallest among the five operators on the four base YOLO checkpoints (0.04 to 0.08), and its
+false-alarm increase is not larger than its miss increase for YOLOv11n or YOLOv12n. Small-object
+degradation mainly adds misses; its false-alarm point estimates fall on three of the four base
+checkpoints, with intervals excluding zero on two (YOLOv8n and YOLOv12n), which is the signature
+of a detector that has become conservative, not confused.
 
 \input{tables/tab_box}
 

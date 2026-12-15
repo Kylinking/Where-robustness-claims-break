@@ -4,7 +4,7 @@ Target: **PLOS ONE**, Research Article. Decision date: 2026-12-15.
 
 ## Why PLOS ONE
 
-- No page or figure limit; the paper is an 11-page main text plus a 2-page S1 Appendix, with four
+- No page or figure limit; the paper is a 12-page main text plus a 2-page S1 Appendix, with four
   figures and eight main tables.
 - PLOS ONE's criteria explicitly ask for technical soundness, appropriate controls and
   replication, and state that negative and zero results are considered. This paper closes off a

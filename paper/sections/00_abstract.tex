@@ -11,8 +11,8 @@ Night lowers mAP50 most and raises the miss rate from about 0.50 to 0.80--0.89 o
 YOLO checkpoints. Reflection raises the miss rate by 0.13--0.15 and the false-alarm rate by
 0.24--0.26 at the same time, a combination mAP50 cannot distinguish from a condition that only
 blinds. Seed noise is architecture-dependent: clean mAP50 standard deviations span 0.004--0.021
-across five replicated architectures, and the two-seed spans of YOLOv10n (0.032) and YOLOv11n
-(0.041) exceed the 0.021 window of architecture means. Across four group-wise splits of
+across six replicated architectures, and the two-seed spans of YOLOv10n (0.032), YOLOv11n
+(0.041) and RT-DETR-l (0.037) all exceed the 0.021 window of architecture means. Across four group-wise splits of
 YOLOv12n+FSE, test mAP50 ranges from 0.373 to 0.574 (SD 0.077), twenty times the smallest seed
 SD. At F1-optimal thresholds, RT-DETR-l's miss advantage narrows but remains, while its false-alarm
 rate falls into the YOLO range. A gating module does not improve clean accuracy or robustness once

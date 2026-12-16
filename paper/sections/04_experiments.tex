@@ -5,8 +5,8 @@
 
 Table~\ref{tab:clean} reports the clean test results, with replicated architectures averaged
 over runs. Six architectures (four base YOLO models, one FSE variant and one transformer-based
-detector) land inside a window of 0.021 mAP50, from 0.427 to 0.448. Five of the six detectors have two or
-three training runs; RT-DETR-l is a single run. Precision varies more than mAP50 does, from 0.512
+detector) land inside a window of 0.021 mAP50, from 0.427 to 0.448. All six detectors have two or
+three training runs. Precision varies more than mAP50 does, from 0.512
 to 0.574, which suggests that the models differ in where they set their operating point,
 not in how well they rank detections.
 
@@ -16,15 +16,16 @@ not in how well they rank detections.
 
 Seed noise is not a single number. Three seeds of YOLOv12n give clean mAP50 of 0.430, 0.440 and
 0.465 (mean 0.445, SD 0.015), and three seeds of the gated variant give 0.445, 0.449 and 0.439
-(SD 0.004). Two seeds of YOLOv10n give 0.422 and 0.454 (span 0.032), and two seeds of YOLOv11n
-give 0.427 and 0.469 (span 0.041, from unrounded values). The seed standard deviation ranges from
-0.004 to 0.021 across the architectures we replicated; the two-seed spans of YOLOv10n and
-YOLOv11n both exceed the 0.021 window spanned by the six architecture means. A single replicated
-architecture can misstate the seed spread by a factor of five (0.004 versus 0.021); five
+(SD 0.004). Two seeds of YOLOv10n give 0.422 and 0.454 (span 0.032), two seeds of YOLOv11n
+give 0.427 and 0.469 (span 0.041, from unrounded values), and two seeds of RT-DETR-l give
+0.427 and 0.464 (span 0.037). The seed standard deviation ranges from
+0.004 to 0.021 across the architectures we replicated; the two-seed spans of YOLOv10n, YOLOv11n
+and RT-DETR-l all exceed the 0.021 window spanned by the six architecture means. A single replicated
+architecture can misstate the seed spread by a factor of five (0.004 versus 0.021); six
 architectures are needed to see the range.
 
 The practical consequence is limited but clear. Two seeds are not enough to resolve pairwise
-claims involving YOLOv10n or YOLOv11n; their spans exceed the between-architecture window.
+claims involving YOLOv10n, YOLOv11n or RT-DETR-l; their spans exceed the between-architecture window.
 YOLOv12n moves by 0.035 across its three seeds, also wider than the between-architecture window,
 so the ordering of the middle four architectures is not resolved by the runs we have.
 
@@ -32,7 +33,7 @@ For the one architecture we could retrain, split-to-split spread is larger than 
 architecture spread. Evaluating YOLOv12n+FSE on its own test split for four group-wise splits gives
 0.373, 0.445, 0.527 and 0.574 (mean 0.480, SD 0.077), twenty times the smallest seed SD and four
 times the largest. This spread includes both training-set and test-set composition and is measured only for
-YOLOv12n+FSE; it is larger than the seed spread of the five replicated architectures, but it is
+YOLOv12n+FSE; it is larger than the seed spread of the six replicated architectures, but it is
 not a benchmark-wide variance component (Fig.~\ref{fig:variance}).
 
 \paragraph{The companion module.} Averaged over the three seeds of each variant, the gating module
@@ -104,7 +105,7 @@ a detector that has become more conservative, not more confused.
 \includegraphics[width=0.62\textwidth]{figures/fig3_variance.pdf}
 \caption{\textbf{Split-to-split spread is about four times the largest seed SD and twenty times the smallest.}
 Bars are standard deviations: split-to-split (four group-wise splits of YOLOv12n+FSE), seed (two or
-three seeds for the five replicated architectures), and between-architecture (six architecture means).}
+three seeds for the six replicated architectures), and between-architecture (six architecture means).}
 \label{fig:variance}
 \end{figure}
 

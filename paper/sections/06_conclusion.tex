@@ -2,12 +2,12 @@
 \label{sec:conclusion}
 
 We evaluated six underwater debris detectors on one public ROV benchmark, with five degradation
-operators at three levels and mAP50 plus box-level error at a fixed operating point. Five of the
-six architectures were trained with two or three seeds. These results show what a robustness
+operators at three levels and mAP50 plus box-level error at a fixed operating point. All six
+architectures were trained with two or three seeds. These results show what a robustness
 table can and cannot support. Degradation has a direction that mAP50 hides: underwater, night mainly
 silences the detector, reflection both silences and confuses it, and the two are indistinguishable
 in the aggregate metric. Seed variance is large enough to exceed the between-model window for two
-base models, and four group-wise splits span 0.373 to 0.574 mAP50, so a single-run or single-split
+base models and RT-DETR-l, and four group-wise splits span 0.373 to 0.574 mAP50, so a single-run or single-split
 ordering is not evidence about architectures. The operating point is not neutral: at a fixed
 threshold RT-DETR-l has the lowest miss rate but the highest false-alarm rate, and recalibrating to
 F1-optimal thresholds narrows its miss advantage without reversing the miss ranking. The gating

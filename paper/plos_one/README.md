@@ -8,7 +8,7 @@ Target: **PLOS ONE**, Research Article. Decision date: 2026-12-15.
   figures and eight tables (five main, three in S1).
 - PLOS ONE's criteria explicitly ask for technical soundness, appropriate controls and
   replication, and state that negative and zero results are considered. This paper closes off a
-  ranking claim with a pre-specified protocol, five replicated architectures and paired bootstrap
+  ranking claim with a pre-specified protocol, six replicated architectures and paired bootstrap
   intervals on one underwater benchmark, rather than proposing a new detector.
 - PLOS ONE uses numbered Vancouver references and the supplied `plos2025.bst`; the manuscript
   already uses numeric citations.
@@ -52,7 +52,7 @@ because PLOS forbids embedded figures and `\input` in the submission `.tex`.
 - Short title: Where robustness claims break (28 characters).
 - Author: Wentao Kang, Leshan Vocational and Technical College, Leshan, Sichuan, China.
 - Corresponding author: Wentao Kang, kylinsmail@gmail.com.
-- Abstract: the manuscript abstract is 228 words (limit 300); it contains no citations.
+- Abstract: the manuscript abstract is 231 words (limit 300); it contains no citations.
 - Funding: no specific funding (confirm before submitting).
 - Competing interests: none declared (confirm before submitting).
 - Author contributions: sole author; CRediT statement is in the manuscript.

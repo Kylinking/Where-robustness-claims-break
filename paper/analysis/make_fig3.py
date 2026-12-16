@@ -13,6 +13,7 @@ plt.rcParams.update({"font.family": "serif", "mathtext.fontset": "stix",
 
 labels = [
     "split (4 group-wise)",
+    "seed: RT-DETR-l (2)",
     "seed: YOLOv11n (2)",
     "seed: YOLOv10n (2)",
     "seed: YOLOv12n (3)",
@@ -20,8 +21,8 @@ labels = [
     "seed: YOLOv8n (2)",
     "between-architecture (6 means)",
 ]
-values = [0.0772, 0.0206, 0.0159, 0.0145, 0.0039, 0.0044, 0.0084]
-colors = ["#c44e52", "#4c72b0", "#4c72b0", "#4c72b0", "#4c72b0", "#4c72b0", "#8172b2"]
+values = [0.0772, 0.0185, 0.0206, 0.0159, 0.0145, 0.0039, 0.0044, 0.0072]
+colors = ["#c44e52", "#4c72b0", "#4c72b0", "#4c72b0", "#4c72b0", "#4c72b0", "#4c72b0", "#8172b2"]
 
 fig, ax = plt.subplots(figsize=(4.8, 3.0))
 y = range(len(labels))

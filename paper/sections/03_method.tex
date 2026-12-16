@@ -37,8 +37,9 @@ conditions comparable across models without re-generation noise.
 
 We train YOLOv8n~\cite{jocher2023yolov8}, YOLOv10n~\cite{wang2024yolov10},
 YOLOv11n~\cite{ultralytics2024yolo11}, YOLOv12n~\cite{tian2025yolov12}, and
-RT-DETR-l~\cite{zhao2024rtdetr} from COCO-pretrained weights under one recipe: 640\,px input, batch 16,
-150 epochs, no early stopping, default augmentation. RT-DETR-l uses 100 epochs, the value its
+RT-DETR-l~\cite{zhao2024rtdetr} from COCO-pretrained weights under one recipe: 640\,px input,
+batch 16 for the YOLO runs and batch 8 for RT-DETR-l, 150 epochs, no early stopping, default
+augmentation. RT-DETR-l uses 100 epochs, the value its
 reference implementation recommends. All runs use a single Apple M-series GPU. Each run has a
 fixed seed; the degradation, box-level and threshold tables use the seed-0 checkpoint for
 replicated architectures, while Section~\ref{sec:results} reports the spread across seeds.
@@ -85,5 +86,4 @@ of the test images, drawn once and reused across conditions so that differences 
 are paired on the same images~\cite{efron1993bootstrap}. A paired difference is called significant
 when its 95\% interval excludes zero. The RNG seed is fixed at 20260729 for the resampling.
 Bootstrap intervals for these paired changes are reported in Table~\ref{tab:ci}; for mAP we report
-the seed standard deviation where several runs exist and treat single-run values as point
-estimates.
+the seed standard deviation across runs for all six architectures.

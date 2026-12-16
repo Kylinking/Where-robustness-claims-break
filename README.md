@@ -100,13 +100,14 @@ paper's operator table.
 
 ## Training and evaluation
 
-All runs use the same recipe: 640 px input, batch 16, 150 epochs, no early stopping, COCO-pretrained
-weights, one Apple M-series GPU (scripts currently set `device="mps"`; change it for CUDA or CPU),
-and fixed seeds. Example runs:
+All runs use the same recipe except batch size: 640 px input, batch 16 for the YOLO runs and batch 8
+for RT-DETR-l, 150 epochs, no early stopping, COCO-pretrained weights, one Apple M-series GPU
+(scripts currently set `device="mps"`; change it for CUDA or CPU), and fixed seeds. Example runs:
 
 ```bash
 python train_baseline_merged.py --data datasets/merged/trashcan.yaml --model yolov8n.pt --name y8n_s0 --seed 0
-python train_baseline_merged.py --data datasets/merged/trashcan.yaml --model rtdetr-l.pt --name rtdetr_l_s0 --epochs 100
+python train_baseline_merged.py --data datasets/merged/trashcan.yaml --model rtdetr-l.pt --name rtdetr_l_s0 --seed 0 --epochs 100 --batch 8
+python train_baseline_merged.py --data datasets/merged/trashcan.yaml --model rtdetr-l.pt --name rtdetr_l_s1 --seed 1 --epochs 100 --batch 8
 ```
 
 The exact model, data, seed and epoch settings for every reported checkpoint are in

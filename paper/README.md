@@ -98,8 +98,8 @@ their caption in the main manuscript. See `plos_one/README.md`.
 
 | Section | Backed by | Status |
 |---|---|---|
-| Clean baselines | `matrix_*.csv` | complete; five of six architectures have 2--3 seeds, RT-DETR-l is single |
-| Seed variance | `matrix_*.csv` | complete; seed SD 0.004--0.021; architecture-mean window 0.021 |
+| Clean baselines | `matrix_*.csv` | complete; all six architectures have 2--3 seeds (RT-DETR-l: 2) |
+| Seed variance | `matrix_*.csv` | complete; seed SD 0.004--0.021; architecture-mean window 0.021; RT-DETR-l two-seed span 0.037 |
 | Split variance | `runs/deg/splits_test.csv` | complete; four group-wise test splits of YOLOv12n+FSE, mean 0.480, SD 0.077; split-to-split spread, one architecture |
 | Degradation matrix | `matrix_*.csv` | complete; seed-0 checkpoints in the tables |
 | Box-level | `boxes/*.csv` | complete; Table 5 point estimates, Table 8 paired-change 95% CIs |
@@ -129,7 +129,7 @@ their caption in the main manuscript. See `plos_one/README.md`.
 **PLOS ONE**, Research Article. Reasons: no page or figure limit; criteria emphasise technical
 soundness, controls, replication and explicitly consider negative results; numeric Vancouver
 references. The current section order carries over (Introduction, Related work, Materials and
-methods, Results, Discussion, Conclusion). The manuscript abstract is 228 words (limit 300).
+methods, Results, Discussion, Conclusion). The manuscript abstract is 231 words (limit 300).
 The submission package uses the PLOS LaTeX template, keeps figure captions in the manuscript but
 ships the four figures as separate TIFFs and the appendices as `S1_Appendix.pdf`; it carries
 author, affiliation, declarations and cover letter. See `plos_one/README.md` for the
@@ -153,7 +153,7 @@ text or table change.
   and validate the splits. D2 exploratory groups (2,029 filename-prefix groups) are also recorded
   but not used in the paper.
 - Degradation: `datasets/deg/manifest.json`; D2 exploratory manifest `datasets/deg_turbid/manifest.json`.
-- Training recipe: `train_baseline_merged.py` (640 px, batch 16, 150 epochs; RT-DETR 100).
+- Training recipe: `train_baseline_merged.py` (640 px, batch 16 for YOLO runs and batch 8 for RT-DETR-l, 150 epochs; RT-DETR 100).
 - Evaluation: `deg_eval.py`, `box_metrics.py` (conf 0.25, IoU 0.5), `bootstrap_ci.py`,
   `f1_threshold.py`.
 - Data sources: TrashCan (Hong, Fulton and Sattar, arXiv:2007.08097; Roboflow trashcan v2,

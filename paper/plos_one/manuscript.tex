@@ -74,8 +74,8 @@ Night lowers mAP50 most and raises the miss rate from about 0.50 to 0.80--0.89 o
 YOLO checkpoints. Reflection raises the miss rate by 0.13--0.15 and the false-alarm rate by
 0.24--0.26 at the same time, a combination mAP50 cannot distinguish from a condition that only
 blinds. Seed noise is architecture-dependent: clean mAP50 standard deviations span 0.004--0.021
-across five replicated architectures, and the two-seed spans of YOLOv10n (0.032) and YOLOv11n
-(0.041) exceed the 0.021 window of architecture means. Across four group-wise splits of
+across six replicated architectures, and the two-seed spans of YOLOv10n (0.032), YOLOv11n
+(0.041) and RT-DETR-l (0.037) all exceed the 0.021 window of architecture means. Across four group-wise splits of
 YOLOv12n+FSE, test mAP50 ranges from 0.373 to 0.574 (SD 0.077), twenty times the smallest seed
 SD. At F1-optimal thresholds, RT-DETR-l's miss advantage narrows but remains, while its false-alarm
 rate falls into the YOLO range. A gating module does not improve clean accuracy or robustness once
@@ -115,7 +115,7 @@ To answer these questions, we use one public underwater benchmark, an ROV domain
 TrashCan~\cite{hong2020trashcan,roboflowTrashcan}. We split it by video group so that frames from
 one clip never straddle the train/test boundary, and train six detectors under a single recipe:
 four base YOLO checkpoints, a YOLOv12n variant with a frequency-spatial enhancement (FSE) module,
-and RT-DETR-l. Five of the six architectures are trained with two or three seeds. We then apply
+and RT-DETR-l. All six architectures are trained with two or three seeds. We then apply
 five controlled degradation operators at three levels of severity, evaluate every checkpoint on
 the same fixed test images, and report both mAP50 and a box-level miss/false-alarm decomposition
 with bootstrap intervals and paired tests.
@@ -124,7 +124,7 @@ Three findings follow.
 
 \begin{enumerate}
   \item Degradation has a direction, and mAP50 hides it. In this underwater benchmark, night lowers mAP50 the most and does so mainly by raising the miss rate, from about 0.50 to 0.80--0.89 across the four base YOLO checkpoints, with smaller false-alarm increases. Reflection ranks second among those checkpoints in mAP50 terms but is qualitatively different: it raises the miss rate by 0.13--0.15 and the false-alarm rate by 0.24--0.26 at the same time, on all four, with intervals excluding zero.
-  \item Seed and split variance can exceed the between-model effect. Seed noise is architecture-dependent: standard deviations of clean mAP50 span 0.004 to 0.021 across the five replicated architectures. The two-seed spans of YOLOv10n (0.032) and YOLOv11n (0.041) both exceed the 0.021 window of architecture means. Four group-wise splits of YOLOv12n+FSE span 0.373 to 0.574 (SD 0.077), wider than the seed spread of every replicated architecture.
+  \item Seed and split variance can exceed the between-model effect. Seed noise is architecture-dependent: standard deviations of clean mAP50 span 0.004 to 0.021 across the six replicated architectures. The two-seed spans of YOLOv10n (0.032), YOLOv11n (0.041) and RT-DETR-l (0.037) all exceed the 0.021 window of architecture means. Four group-wise splits of YOLOv12n+FSE span 0.373 to 0.574 (SD 0.077), wider than the seed spread of every replicated architecture.
   \item The operating point is not neutral. At a fixed threshold of 0.25, RT-DETR-l has the lowest miss rate but the highest false-alarm rate; at each model's F1-optimal threshold its false-alarm rate falls while its miss advantage narrows but remains. The gating module does not improve clean accuracy or robustness once seeds are replicated.
 \end{enumerate}
 
@@ -159,7 +159,7 @@ Raisi~\cite{raisi2026array} & floating debris video & none (real scene tags) & s
 He et al.~\cite{he2026lightweight} & underwater debris & brightness, contrast (test-time) & 3 & no & one detector family; group-disjoint holdout; 3-seed mean $\pm$ SD; TrashCan test; no split variance \\
 Xie et al.~\cite{xie2026gbs} & floating garbage (USV) & simulated rain, occlusion & n.r. & n.r. & one detector family; GBS-YOLO; simulated weather/occlusion test sets; our focus is seed/split spread and box-level direction \\
 \midrule
-This work & underwater ROV & 5 ops $\times$ 3 lv. & 1--3 seeds & yes & one environment, seed and split variance, per-condition box split \\
+This work & underwater ROV & 5 ops $\times$ 3 lv. & 2--3 seeds & yes & one environment, seed and split variance, per-condition box split \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -281,8 +281,9 @@ Small object & distance / resolution loss & downscale to $0.65/0.52/0.40$; 640 p
 
 We train YOLOv8n~\cite{jocher2023yolov8}, YOLOv10n~\cite{wang2024yolov10},
 YOLOv11n~\cite{ultralytics2024yolo11}, YOLOv12n~\cite{tian2025yolov12}, and
-RT-DETR-l~\cite{zhao2024rtdetr} from COCO-pretrained weights under one recipe: 640\,px input, batch 16,
-150 epochs, no early stopping, default augmentation. RT-DETR-l uses 100 epochs, the value its
+RT-DETR-l~\cite{zhao2024rtdetr} from COCO-pretrained weights under one recipe: 640\,px input,
+batch 16 for the YOLO runs and batch 8 for RT-DETR-l, 150 epochs, no early stopping, default
+augmentation. RT-DETR-l uses 100 epochs, the value its
 reference implementation recommends. All runs use a single Apple M-series GPU. Each run has a
 fixed seed; the degradation, box-level and threshold tables use the seed-0 checkpoint for
 replicated architectures, while Section~\ref{sec:results} reports the spread across seeds.
@@ -329,8 +330,7 @@ of the test images, drawn once and reused across conditions so that differences 
 are paired on the same images~\cite{efron1993bootstrap}. A paired difference is called significant
 when its 95\% interval excludes zero. The RNG seed is fixed at 20260729 for the resampling.
 Bootstrap intervals for these paired changes are reported in S1 Table 3; for mAP we report
-the seed standard deviation where several runs exist and treat single-run values as point
-estimates.
+the seed standard deviation across runs for all six architectures.
 
 \section*{Results}
 \label{sec:results}
@@ -339,8 +339,8 @@ estimates.
 
 Table~\ref{tab:clean} reports the clean test results, with replicated architectures averaged
 over runs. Six architectures (four base YOLO models, one FSE variant and one transformer-based
-detector) land inside a window of 0.021 mAP50, from 0.427 to 0.448. Five of the six detectors have two or
-three training runs; RT-DETR-l is a single run. Precision varies more than mAP50 does, from 0.512
+detector) land inside a window of 0.021 mAP50, from 0.427 to 0.448. All six detectors have two or
+three training runs. Precision varies more than mAP50 does, from 0.512
 to 0.574, which suggests that the models differ in where they set their operating point,
 not in how well they rank detections.
 
@@ -348,9 +348,9 @@ not in how well they rank detections.
 \begin{table}[t]
 \centering
 \caption{\textbf{Clean test results on the underwater ROV domain (TrashCan, single split).}
-Replicated architectures show mean $\pm$ population SD over runs; single-run detectors
-are point estimates below the rule. All detectors use the same recipe: 640 px, batch 16,
-pretrained COCO weights, early stopping off. The degradation, box-level and threshold
+All six architectures have two or three runs; values are mean $\pm$ population SD over runs.
+All detectors share one recipe except batch size: 640 px, batch 16 for the YOLO runs and batch 8
+for RT-DETR-l, pretrained COCO weights, early stopping off. The degradation, box-level and threshold
 tables use the seed-0 checkpoint for replicated architectures.}
 \label{tab:clean}
 \setlength{\tabcolsep}{5pt}
@@ -363,8 +363,7 @@ YOLOv10n & 150 & 2 & 0.438 $\pm$ 0.016 & 0.242 & 0.512 & 0.521 \\
 YOLOv11n & 150 & 2 & 0.448 $\pm$ 0.021 & 0.248 & 0.566 & 0.470 \\
 YOLOv12n & 150 & 3 & 0.445 $\pm$ 0.015 & 0.251 & 0.564 & 0.482 \\
 YOLOv12n+FSE & 150 & 3 & 0.444 $\pm$ 0.004 & 0.252 & 0.574 & 0.469 \\
-\midrule
-RT-DETR-l & 100 & 1 & 0.427 & 0.238 & 0.568 & 0.487 \\
+RT-DETR-l & 100 & 2 & 0.446 $\pm$ 0.018 & 0.245 & 0.571 & 0.509 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -373,15 +372,16 @@ RT-DETR-l & 100 & 1 & 0.427 & 0.238 & 0.568 & 0.487 \\
 
 Seed noise is not a single number. Three seeds of YOLOv12n give clean mAP50 of 0.430, 0.440 and
 0.465 (mean 0.445, SD 0.015), and three seeds of the gated variant give 0.445, 0.449 and 0.439
-(SD 0.004). Two seeds of YOLOv10n give 0.422 and 0.454 (span 0.032), and two seeds of YOLOv11n
-give 0.427 and 0.469 (span 0.041, from unrounded values). The seed standard deviation ranges from
-0.004 to 0.021 across the architectures we replicated; the two-seed spans of YOLOv10n and
-YOLOv11n both exceed the 0.021 window spanned by the six architecture means. A single replicated
-architecture can misstate the seed spread by a factor of five (0.004 versus 0.021); five
+(SD 0.004). Two seeds of YOLOv10n give 0.422 and 0.454 (span 0.032), two seeds of YOLOv11n
+give 0.427 and 0.469 (span 0.041, from unrounded values), and two seeds of RT-DETR-l give
+0.427 and 0.464 (span 0.037). The seed standard deviation ranges from
+0.004 to 0.021 across the architectures we replicated; the two-seed spans of YOLOv10n, YOLOv11n
+and RT-DETR-l all exceed the 0.021 window spanned by the six architecture means. A single replicated
+architecture can misstate the seed spread by a factor of five (0.004 versus 0.021); six
 architectures are needed to see the range.
 
 The practical consequence is limited but clear. Two seeds are not enough to resolve pairwise
-claims involving YOLOv10n or YOLOv11n; their spans exceed the between-architecture window.
+claims involving YOLOv10n, YOLOv11n or RT-DETR-l; their spans exceed the between-architecture window.
 YOLOv12n moves by 0.035 across its three seeds, also wider than the between-architecture window,
 so the ordering of the middle four architectures is not resolved by the runs we have.
 
@@ -389,7 +389,7 @@ For the one architecture we could retrain, split-to-split spread is larger than 
 architecture spread. Evaluating YOLOv12n+FSE on its own test split for four group-wise splits gives
 0.373, 0.445, 0.527 and 0.574 (mean 0.480, SD 0.077), twenty times the smallest seed SD and four
 times the largest. This spread includes both training-set and test-set composition and is measured only for
-YOLOv12n+FSE; it is larger than the seed spread of the five replicated architectures, but it is
+YOLOv12n+FSE; it is larger than the seed spread of the six replicated architectures, but it is
 not a benchmark-wide variance component (Fig.~\ref{fig:variance}).
 
 \paragraph{The companion module.} Averaged over the three seeds of each variant, the gating module
@@ -502,7 +502,7 @@ RT-DETR-l & 0.42 / 0.60 & 0.52 / 0.68 & 0.83 / 0.79 & 0.59 / 0.66 & 0.48 / 0.64 
 \centering
 \caption{\textbf{Split-to-split spread is about four times the largest seed SD and twenty times the smallest.}
 Bars are standard deviations: split-to-split (four group-wise splits of YOLOv12n+FSE), seed (two or
-three seeds for the five replicated architectures), and between-architecture (six architecture means).}
+three seeds for the six replicated architectures), and between-architecture (six architecture means).}
 \label{fig:variance}
 \end{figure}
 
@@ -588,12 +588,12 @@ underwater collections or to surface environments is untested.
 \label{sec:conclusion}
 
 We evaluated six underwater debris detectors on one public ROV benchmark, with five degradation
-operators at three levels and mAP50 plus box-level error at a fixed operating point. Five of the
-six architectures were trained with two or three seeds. These results show what a robustness
+operators at three levels and mAP50 plus box-level error at a fixed operating point. All six
+architectures were trained with two or three seeds. These results show what a robustness
 table can and cannot support. Degradation has a direction that mAP50 hides: underwater, night mainly
 silences the detector, reflection both silences and confuses it, and the two are indistinguishable
 in the aggregate metric. Seed variance is large enough to exceed the between-model window for two
-base models, and four group-wise splits span 0.373 to 0.574 mAP50, so a single-run or single-split
+base models and RT-DETR-l, and four group-wise splits span 0.373 to 0.574 mAP50, so a single-run or single-split
 ordering is not evidence about architectures. The operating point is not neutral: at a fixed
 threshold RT-DETR-l has the lowest miss rate but the highest false-alarm rate, and recalibrating to
 F1-optimal thresholds narrows its miss advantage without reversing the miss ranking. The gating

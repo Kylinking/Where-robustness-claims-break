@@ -51,7 +51,7 @@ because PLOS forbids embedded figures and `\input` in the submission `.tex`.
   under controlled image degradation (15 words).
 - Short title: Where robustness claims break (28 characters).
 - Author: Wentao Kang, Leshan Vocational and Technical College, Leshan, Sichuan, China.
-- Corresponding author: Wentao Kang, kylinsmail@gmail.com.
+- Corresponding author: Wentao Kang, kangwentao@lszyxy.edu.cn.
 - Abstract: the manuscript abstract is 231 words (limit 300); it contains no citations.
 - Funding: no specific funding (confirm before submitting).
 - Competing interests: none declared (confirm before submitting).
@@ -69,8 +69,9 @@ because PLOS forbids embedded figures and `\input` in the submission `.tex`.
 
 - ORCID: `0009-0004-6815-7888` is on the title page and cover letter; verify it in the submission system.
 - Funding/competing interests: confirmed no specific funding and no competing interests; current statements stand.
-- PLOS requires a dedicated AI-use statement at the end of Methods, naming the tool and version and
-  describing what it was used for. The current draft has none; fill `paper/AUTHOR_INFO_FILL_IN.md`.
+- AI-use disclosure: a dedicated `Use of AI disclosure` subsection now sits at the end of Methods
+  (DeepSeek Harness, model deepseek-flash; experiment monitoring, analysis/code assistance, metadata
+  checks, drafting and language editing).
 - Suggested/excluded reviewers (3--5 names with affiliations and e-mails) are not prepared.
 - Cover-letter date is set to 17 December 2026; update if the actual submission date changes.
 - The PLOS build still prints a `lineno.sty` UTF-8 warning under Tectonic; line numbers render and

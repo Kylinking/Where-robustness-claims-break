@@ -101,7 +101,7 @@ Wentao Kang\textsuperscript{1*}
 \textbf{1} Leshan Vocational and Technical College, Leshan, Sichuan, China
 \\
 \bigskip
-* Corresponding author. E-mail: kylinsmail@gmail.com
+* Corresponding author. E-mail: kangwentao@lszyxy.edu.cn
 \end{flushleft}
 
 \section*{Abstract}

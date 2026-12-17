@@ -141,7 +141,7 @@ retrained results slightly; the released files are the exact outputs used in the
 - `cover_letter.pdf`, `cover_letter.docx`.
 - `refs.bib`, `plos2025.bst`, `preamble.tex`, `build.py`, `make_figures.py`, `README.md`.
 - Author: Wentao Kang, Leshan Vocational and Technical College, Leshan, Sichuan, China;
-  corresponding e-mail kylinsmail@gmail.com.
+  corresponding e-mail kangwentao@lszyxy.edu.cn.
 
 Rebuild the submission manuscript from the current sections and tables:
 

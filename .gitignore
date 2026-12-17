@@ -22,3 +22,4 @@ paper/plos_one/*.log
 paper/plos_one/*.blg
 paper/plos_one/*.out
 paper/plos_one/*.bbl
+paper/figures/*.png

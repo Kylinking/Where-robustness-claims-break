@@ -47,6 +47,8 @@ runs/deg/              released evaluation CSVs, per-image box counters, F1 outp
 data/                  labels.zip, groups.csv, split lists, degradation manifests, source metadata
 pilot_d2/              exploratory second-domain source-mapping and near-duplicate pilot; not part of the paper
 run_configs/           per-run arguments (model, data, seed, epochs) for every checkpoint
+resume_run.py          resume an interrupted training run from runs/baseline/<name>/weights/last.pt
+rtdetr_second_seed.sh  train/evaluate RT-DETR-l seed 1; resumes from last.pt if interrupted
 fse/                   FSE companion patch and toggle script
 prepare_data.py        assemble merged datasets from downloaded source images
 make_splits.py         validate groups.csv and rebuild the split lists
@@ -111,6 +113,9 @@ python train_baseline_merged.py --data datasets/merged/trashcan.yaml --model rtd
 python train_baseline_merged.py --data datasets/merged/trashcan.yaml --model rtdetr-l.pt --name rtdetr_l_s1 --seed 1 --epochs 100 --batch 8
 ```
 
+To resume an interrupted run, use `python resume_run.py runs/baseline/<name>`; the RT-DETR-l
+seed-1 chain is wrapped by `rtdetr_second_seed.sh`.
+
 The exact model, data, seed and epoch settings for every reported checkpoint are in
 `run_configs/`. Alternative split runs use `datasets/var/trashcan_s{1,2,3}/trashcan_s*.yaml`.
 
@@ -151,8 +156,9 @@ make plos
 
 This runs `paper/plos_one/build.py` (flattening sections and tables, stripping embedded figures,
 splitting the appendix into S1) and compiles `manuscript.tex` and `S1_Appendix.tex` with
-Tectonic. See `paper/plos_one/README.md` for the submission fields and the open items (ORCID, final
-funding/competing wording, AI-use disclosure, reviewers).
+Tectonic. See `paper/plos_one/README.md` for the submission fields; author information, ORCID,
+funding/competing statements, the AI-use disclosure and the decision not to provide reviewers are
+recorded in the manuscript and submission notes.
 
 ## Scope and caveats
 

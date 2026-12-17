@@ -116,9 +116,7 @@ their caption in the main manuscript. See `plos_one/README.md`.
 1. **The AquaTax-4 row uses only the public dataset release.** Repeats and Box split are n.r.;
    the companion manuscript is not relied on and its claimed review status was removed during
    the citation audit. Do not fill n.r. from memory.
-2. **Before submission:** confirm ORCID, funding/competing-interest wording and the target
-   journal's AI-use disclosure policy; suggested/excluded reviewers are not prepared. See
-   `SUBMISSION_CHECKLIST.md` and `plos_one/README.md`.
+2. **Before submission:** ORCID `0009-0004-6815-7888` and no-funding/no-competing statements are recorded; the target journal's AI-use disclosure and suggested/excluded reviewers are still open. See `SUBMISSION_CHECKLIST.md`, `AUTHOR_INFO_FILL_IN.md` and `plos_one/README.md`.
 3. **Xie et al. 2026 full text is unavailable (2026-12-17).** The citation stays at abstract and methods-excerpt level; Table 1 `Repeats` and `Box split` are `n.r.`; the dataset-repartition detail from a search snippet is not used. Do not upgrade it to a split-variance claim without the full text.
 4. **Internal working files are stale in places.** `runs/deg/box_metrics_summary.md` uses the
    label YOLOv12n for rows that match the FSE variant; `runs/deg/two_domain_summary.md` predates

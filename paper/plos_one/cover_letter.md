@@ -3,9 +3,10 @@
 Wentao Kang  
 Leshan Vocational and Technical College  
 Leshan, Sichuan, China  
-kylinsmail@gmail.com
+kylinsmail@gmail.com  
+ORCID: https://orcid.org/0009-0004-6815-7888
 
-15 December 2026
+17 December 2026
 
 Dear Editors of PLOS ONE,
 

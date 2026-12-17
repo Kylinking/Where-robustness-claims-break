@@ -95,6 +95,8 @@ def main():
 \\
 Wentao Kang\textsuperscript{1*}
 \\
+\small ORCID: \url{https://orcid.org/0009-0004-6815-7888}
+\\
 \bigskip
 \textbf{1} Leshan Vocational and Technical College, Leshan, Sichuan, China
 \\

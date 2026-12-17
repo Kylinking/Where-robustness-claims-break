@@ -67,11 +67,14 @@ because PLOS forbids embedded figures and `\input` in the submission `.tex`.
 
 ## Open items before pressing submit
 
-- Confirm the affiliation, corresponding e-mail and whether an ORCID should be added.
-- Confirm the funding and competing-interest statements.
-- Confirm whether the target journal's AI-use policy requires a disclosure for writing or code
-  assistance; add it in the submission system if so.
-- Suggested/excluded reviewers are not prepared.
+- Confirm the affiliation and corresponding e-mail; the corresponding author needs an ORCID iD
+  (register at https://orcid.org and verify it in the submission system). Add the iD to the title page.
+- Confirm the funding and competing-interest statements; replace the current no-funding / no-competing
+  wording only if there is a grant or a conflict to declare.
+- PLOS requires a dedicated AI-use statement at the end of Methods, naming the tool and version and
+  describing what it was used for. The current draft has none; fill `paper/AUTHOR_INFO_FILL_IN.md`.
+- Suggested/excluded reviewers (3--5 names with affiliations and e-mails) are not prepared.
+- Update the cover-letter date from 15 December 2026 to the submission date.
 - The PLOS build still prints a `lineno.sty` UTF-8 warning under Tectonic; line numbers render and
   there is no overfull. Record it as a known build warning unless the production system switches
   engine.

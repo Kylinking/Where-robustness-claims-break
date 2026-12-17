@@ -119,7 +119,8 @@ their caption in the main manuscript. See `plos_one/README.md`.
 2. **Before submission:** confirm ORCID, funding/competing-interest wording and the target
    journal's AI-use disclosure policy; suggested/excluded reviewers are not prepared. See
    `SUBMISSION_CHECKLIST.md` and `plos_one/README.md`.
-3. **Internal working files are stale in places.** `runs/deg/box_metrics_summary.md` uses the
+3. **Xie et al. 2026 full text is unavailable (2026-12-17).** The citation stays at abstract and methods-excerpt level; Table 1 `Repeats` and `Box split` are `n.r.`; the dataset-repartition detail from a search snippet is not used. Do not upgrade it to a split-variance claim without the full text.
+4. **Internal working files are stale in places.** `runs/deg/box_metrics_summary.md` uses the
    label YOLOv12n for rows that match the FSE variant; `runs/deg/two_domain_summary.md` predates
    the freeze of the D2 scope. Use the paper tables and the raw CSVs, not those summaries, when
    checking numbers.
@@ -153,7 +154,7 @@ text or table change.
   and validate the splits. D2 exploratory groups (2,029 filename-prefix groups) are also recorded
   but not used in the paper.
 - Degradation: `datasets/deg/manifest.json`; D2 exploratory manifest `datasets/deg_turbid/manifest.json`.
-- Training recipe: `train_baseline_merged.py` (640 px, batch 16 for YOLO runs and batch 8 for RT-DETR-l, 150 epochs; RT-DETR 100).
+- Training recipe: `train_baseline_merged.py` (640 px; YOLO runs: batch 16, 150 epochs; RT-DETR-l: batch 8, 100 epochs).
 - Evaluation: `deg_eval.py`, `box_metrics.py` (conf 0.25, IoU 0.5), `bootstrap_ci.py`,
   `f1_threshold.py`.
 - Data sources: TrashCan (Hong, Fulton and Sattar, arXiv:2007.08097; Roboflow trashcan v2,

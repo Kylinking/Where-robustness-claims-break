@@ -90,4 +90,5 @@ and, where needed, the article text. No training-memory bibliographies were used
 - The He et al. evidence is from the public MDPI page (abstract and results text); no number from
   it is used in the manuscript.
 - **Xie full text (2026-12-15 晚)**：出版商页面与 PDF 均被访问限制；只用了摘要、方法片段与 Crossref 元数据。split-sensitivity 的搜索片段仍未核实，正文不写该细节。
+- **Xie full text unavailable 2026-12-17**：全文拿不到；保留摘要/方法片段级引用，Table 1 的 Repeats/Box split 留 n.r.，split 实验细节不写进论文；按 2026-12-17 review-8 的决定关闭待核。
 - **D2 范围冻结（2026-12-15 晚）**：论文改为单域 D1 后，Turbid-floater 只在 Limitations 的排除说明中出现；D2 的数字、表格、图、r 与 2,029 前缀组不再属于论文。Zhong et al. 仍作为排除说明的引用保留。

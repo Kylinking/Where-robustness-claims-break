@@ -72,7 +72,7 @@ because PLOS forbids embedded figures and `\input` in the submission `.tex`.
 - AI-use disclosure: a dedicated `Use of AI disclosure` subsection now sits at the end of Methods
   (DeepSeek Harness, model deepseek-flash; experiment monitoring, analysis/code assistance, metadata
   checks, and language editing).
-- Suggested/excluded reviewers (3--5 names with affiliations and e-mails) are not prepared.
+- Suggested/excluded reviewers: the author will not provide them (confirmed 2026-12-17).
 - Cover-letter date is set to 17 December 2026; update if the actual submission date changes.
 - The PLOS build still prints a `lineno.sty` UTF-8 warning under Tectonic; line numbers render and
   there is no overfull. Record it as a known build warning unless the production system switches
